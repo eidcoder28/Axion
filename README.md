@@ -3,7 +3,7 @@
 Heyya guys!! 👋🏼 What's up? Today, I'm going to show you my best masterpiece, Axion. So...what's Axion? 
 
 ## Huh?
-Axion is my tiny microforum. I built it using pretty good tools (I'll say why I used these tools in a second), but the most important thing: Why is Axion called Axion?? Is it related to Axios? That JavaScript library for fetch requests? The answer is **NO.** It's called Axion because it's just a new name for my old project, Axe (which was a microforum strictly for carpenters, but Alex Wood (a good guy from the Discord server Developer Den) recommended renaming it to Axion, and then it won't be related to carpenters anymore, so you can use it if you aren't a carpenter)
+Axion is my tiny microforum. I built it using pretty good tools (I'll say why I used these tools in a second), but the most important thing: Why is Axion called Axion?? Is it related to Axios? That JavaScript library for fetch requests? The answer is **NO.** It's called Axion because it's just a new name for my old project, Axe (which was a microforum strictly for carpenters, but [Alex Wood](https://github.com/bristermitten) (a good guy from the Discord server Developer Den) recommended renaming it to Axion, and then it won't be related to carpenters anymore, so you can use it if you aren't a carpenter)
 
 ## Why did I avoid using a framework like React?
 They aren't bad frameworks tbh, they are actually good, but I skipped them for a few important reasons:
