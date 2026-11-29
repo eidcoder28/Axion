@@ -11,6 +11,7 @@ import {
     quickInfo,
     Alert
 } from "@app/common.js";
+import { coreSuccessMsgs } from "@shared/messages.js";
 
 async function getComments(state = {}) {
     return await sendRequest({
@@ -125,7 +126,7 @@ export default async function showComments(postId) {
                 });
 
                 if (!response.success) return Alert.error({ text: response.error });
-                Alert.success({ text: "Comment updated!" });
+                Alert.success({ text: coreSuccessMsgs.updated("comment") });
             }));
 
             popup.on("click", ".comment-delete-btn", lockEvent(async function () {
@@ -136,7 +137,7 @@ export default async function showComments(postId) {
                 });
 
                 if (!response.success) return Alert.error({ text: response.error });
-                Alert.success({ text: "Comment deleted!" });
+                Alert.success({ text: coreSuccessMsgs.deleted("comment") });
             }));
 
             popup.find("#comments-prev-btn").on("click", lockEvent(async () => {
