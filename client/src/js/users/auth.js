@@ -102,6 +102,8 @@ $("#signout-btn").on("click", lockEvent(async () => {
     const response = await sendRequest({ url: "/api/v1/auth/signout", method: "DELETE" });
     if (!response.success) return Alert.error({ text: response.error });
 
+    // I think there is no need to centralize this since it isn't related to the standard 
+    // CRUD operations
     await handleAuthSuccess("You have been logged out!");
 }));
 
