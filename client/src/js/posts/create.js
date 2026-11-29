@@ -5,6 +5,7 @@ import {
     sendRequest,
     Alert
 } from "@app/common.js";
+import { coreSuccessMsgs } from "@shared/messages.js";
 
 $("#create-post-btn").on("click", lockEvent(async () => {
     const instance = new PostEditor("Create post");
@@ -18,5 +19,5 @@ $("#create-post-btn").on("click", lockEvent(async () => {
     });
 
     if (!response.success) return Alert.error({ text: response.error });
-    Alert.success({ text: "Post created!" });
+    Alert.success({ text: coreSuccessMsgs.created("post") });
 }));
