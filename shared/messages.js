@@ -38,3 +38,10 @@ export const errorMsgs = {
             formatLabel(`{label} must be between ${min} and ${max} ${str ? "characters" : ""}.`, label),
     }
 }
+
+export const coreSuccessMsgs = {
+    deleted: (label) => formatLabel("{label} deleted.", label),
+    created: (label) => formatLabel("{label} created.", label),
+    updated: (label) => formatLabel("{label} updated.", label),
+    liked: (label) => formatLabel("{label} liked.", label)
+}

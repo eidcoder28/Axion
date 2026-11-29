@@ -13,6 +13,7 @@ import {
     copy,
     Alert
 } from "@app/common.js";
+import { coreSuccessMsgs } from "@shared/messages.js";
 
 const query = new URLSearchParams(window.location.search);
 const postsContainer = $("#posts-container");
@@ -47,7 +48,7 @@ postsContainer.on("click", ".post-like-btn", lockEvent(async function () {
 
     const likesCount = $(this).find(".likes-count");
     likesCount.text((Number(likesCount.text()) || 0) + 1);
-    Alert.success({ text: "Post liked!" });
+    Alert.success({ text: coreSuccessMsgs.liked("post") });
 }));
 
 postsContainer.on("click", ".post-comments-btn", lockEvent(async function () {
@@ -68,7 +69,7 @@ postsContainer.on("click", ".post-add-comment-btn", lockEvent(async function () 
     });
 
     if (!response.success) return Alert.error({ text: response.error });
-    Alert.success({ text: "Comment added!" });
+    Alert.success({ text: coreSuccessMsgs.created("comment") });
 }));
 
 export async function renderPosts(posts = []) {

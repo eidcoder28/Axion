@@ -11,6 +11,7 @@ import {
     lockEvent,
     Alert
 } from "@app/common.js";
+import { coreSuccessMsgs } from "@shared/messages.js";
 
 export function bindProfilePostEvents(state = {}) {
     state.container.on("click", ".profile-post-share-btn", function () {
@@ -44,7 +45,7 @@ export function bindProfilePostEvents(state = {}) {
         });
 
         if (!response.success) return Alert.error({ text: response.error });
-        Alert.success({ text: "Post updated!" });
+        Alert.success({ text: coreSuccessMsgs.updated("post") });
     }));
 }
 
