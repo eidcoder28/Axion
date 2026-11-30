@@ -11,18 +11,18 @@ import {
     generatePostLink,
     lockEvent,
     copy,
-    Alert
+    Alert,
+    query
 } from "@app/common.js";
 import { coreSuccessMsgs } from "@shared/messages.js";
 
-const query = new URLSearchParams(window.location.search);
 const postsContainer = $("#posts-container");
 const postsNavContainer = $("#posts-nav-container");
 
 export const postsState = {
     skip: 0,
     items: new Map(),
-    customId: query.get("id")
+    customId: query.get("postId")
 }
 
 postsContainer.on("click", ".post-share-btn", function () {

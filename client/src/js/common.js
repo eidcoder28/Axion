@@ -34,7 +34,7 @@ export function renderSafeHtml(raw, parse = true) {
 }
 
 export function generatePostLink(postId) {
-    return `${window.location.origin}${window.location.pathname}?id=${postId}`;
+    return `${window.location.origin}${window.location.pathname}?postId=${postId}`;
 }
 
 export function lockEvent(fn) {
@@ -106,3 +106,6 @@ export const Alert = {
     error: (options = {}) => BaseToast.fire({ icon: "error", title: "Error", ...options }),
     info: (options = {}) => BaseToast.fire({ icon: "info", title: "Info", ...options })
 }
+
+// No need to create multiple instances of this bro, and I only read, so there is no mutation risk
+export const query = new URLSearchParams(window.location.search);
