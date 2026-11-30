@@ -1,10 +1,15 @@
 import "@fortawesome/fontawesome-free/css/all.min.css";
-import { initQuickInfo } from "@app/common.js";
+import { initQuickInfo, query } from "@app/common.js";
 import $ from "cash-dom";
 import { getPosts, postsState } from "@app/posts/main-feed.js";
+import showProfile from "@app/users/profile.js"; 
 import "@app/users/auth.js";
 import "@app/users/profile.js";
 import "@app/posts/create.js";
+
+initQuickInfo();
+
+const userId = query.get("userId");
 
 $(document).on("keydown", "[role='button']", function (e) {
     if (e.key === "Enter" || e.key === " ") {
@@ -14,5 +19,9 @@ $(document).on("keydown", "[role='button']", function (e) {
     }
 });
 
-getPosts(postsState.customId);
-initQuickInfo();
+// I WON'T let you fetch both at once
+if (userId) {
+    showProfile(userId, true);
+} else {
+    getPosts(postsState.customId);
+}
