@@ -11,8 +11,9 @@ import {
     quickInfo,
     Alert
 } from "@app/common.js";
+import { getPosts, postsState } from "@app/posts/main-feed.js";
 
-export default async function showProfile(id) {
+export default async function showProfile(id, preloaded) {
     const response = await sendRequest({ url: `/api/v1/users/${id}/profile` });
     if (!response.success) return Alert.error({ text: response.error });
 
@@ -59,6 +60,8 @@ export default async function showProfile(id) {
             }));
 
             bindProfilePostEvents(state);
-        }
+        },
+
+       ...(preloaded && { didDestroy: () => getPosts(postsState.customId) })
     });
 }
