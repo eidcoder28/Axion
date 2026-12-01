@@ -40,7 +40,16 @@ const templates = {
 </div>
 `,
 
-  userProfile: () => `
+  userProfile: (state) => `
+<div class="card center">
+    <p class="truncate">
+        <b>Profile:</b>
+        <a href="${state.profileLink}" target="_blank">${state.profileLink}</a>
+    </p>
+
+    <i id="copy-profile-link" role="button" tabindex="0" class="fas fa-copy icon-helper"></i>
+</div>
+
 <div id="user-posts-container" class="scroll-container">
   <button id="profile-load-posts-btn" class="w-full">
     <i class="fas fa-download"></i>

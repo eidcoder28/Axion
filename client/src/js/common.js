@@ -33,8 +33,16 @@ export function renderSafeHtml(raw, parse = true) {
     }).trim();
 }
 
+function buildQueryLink(key, value) {
+    return `${window.location.origin}${window.location.pathname}?${key}=${encodeURIComponent(value)}`;
+}
+
 export function generatePostLink(postId) {
-    return `${window.location.origin}${window.location.pathname}?postId=${postId}`;
+    return buildQueryLink("postId", postId);
+}
+
+export function generateProfileLink(userId) {
+    return buildQueryLink("userId", userId);
 }
 
 export function lockEvent(fn) {
