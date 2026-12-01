@@ -22,7 +22,7 @@ export function bindProfilePostEvents(state = {}) {
     state.container.on("click", ".profile-post-delete-btn", lockEvent(async function () {
         const post = state.items.get(this.dataset.id);
         const response = await sendRequest({
-            url: `/api/v1/posts/${post._id}/delete`,
+            url: `/api/v1/posts/${post._id}`,
             method: "DELETE"
         });
 
@@ -39,7 +39,7 @@ export function bindProfilePostEvents(state = {}) {
         if (!result.isConfirmed) return;
 
         const response = await sendRequest({
-            url: `/api/v1/posts/${post._id}/update`,
+            url: `/api/v1/posts/${post._id}`,
             method: "PUT",
             body: result.value
         });

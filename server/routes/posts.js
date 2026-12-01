@@ -28,12 +28,12 @@ const router = express.Router();
 router.get("/posts", getPostsValidator, getPosts);
 router.post("/posts", requireAuth, createPostsValidator, createPost);
 router.get("/posts/:id", requireAuth, getPostValidator, getPost);
-router.put("/posts/:id/update", requireAuth, editPostsValidator, updatePost);
-router.delete("/posts/:id/delete", requireAuth, getPostValidator, deletePost);
+router.put("/posts/:id", requireAuth, editPostsValidator, updatePost);
+router.delete("/posts/:id", requireAuth, getPostValidator, deletePost);
 router.post("/posts/:id/like", requireAuth, getPostValidator, likePost);
 router.get("/posts/:id/comments", requireAuth, getCommentsValidator, getComments);
 router.post("/posts/:id/comments", requireAuth, commentsValidator, createComment);
-router.put("/comments/:id/update", requireAuth, editCommentsValidator, updateComment);
-router.delete("/comments/:id/delete", requireAuth, getCommentValidator, deleteComment);
+router.put("/comments/:id", requireAuth, editCommentsValidator, updateComment);
+router.delete("/comments/:id", requireAuth, getCommentValidator, deleteComment);
 
 export default router;
