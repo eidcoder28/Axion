@@ -121,7 +121,7 @@ export default async function showComments(postId) {
                 if (!result.isConfirmed) return;
 
                 const response = await sendRequest({
-                    url: `/api/v1/comments/${commentId}/update`,
+                    url: `/api/v1/comments/${commentId}`,
                     method: "PUT",
                     body: { content: result.value }
                 });
@@ -133,7 +133,7 @@ export default async function showComments(postId) {
             popup.on("click", ".comment-delete-btn", lockEvent(async function () {
                 const commentId = this.dataset.id;
                 const response = await sendRequest({
-                    url: `/api/v1/comments/${commentId}/delete`,
+                    url: `/api/v1/comments/${commentId}`,
                     method: "DELETE"
                 });
 
