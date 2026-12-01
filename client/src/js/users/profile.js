@@ -9,7 +9,9 @@ import {
     capitalize,
     lockEvent,
     quickInfo,
-    Alert
+    Alert,
+    copy,
+    generateProfileLink
 } from "@app/common.js";
 import { getPosts, postsState } from "@app/posts/main-feed.js";
 
@@ -28,19 +30,24 @@ export default async function showProfile(id, preloaded) {
         user: {
             username: capitalize(user.username),
             id: user._id,
-            me: user._id === quickInfo._id
+            me: user._id === quickInfo._id,
+            profileLink: generateProfileLink(user._id)
         }
     }
 
     Swal.fire({
         titleText: `Hello, ${state.user.username}!`,
-        html: templates.USER_PROFILE(),
+        html: templates.USER_PROFILE(state.user),
         stopKeydownPropagation: false,
         showConfirmButton: false,
         showCloseButton: true,
         didOpen: () => {
             const popup = $(Swal.getPopup());
             state.container = popup.find("#user-posts-container");
+
+            popup.find("#copy-profile-link").on("click", () => {
+                copy(state.user.profileLink);
+            });
 
             popup.find("#profile-load-posts-btn").on("click", lockEvent(async () => {
                 await renderProfilePosts(state);
@@ -65,6 +72,6 @@ export default async function showProfile(id, preloaded) {
 
         // This is one of those nice tricks. I hate manual if checks.
         // That rhymes when I say it out loud!!!
-       ...(preloaded && { didDestroy: () => getPosts(postsState.customId) })
+        ...(preloaded && { didDestroy: () => getPosts(postsState.customId) })
     });
 }
