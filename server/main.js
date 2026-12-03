@@ -145,7 +145,7 @@ app.use((err, req, res, next) => {
     }
 
     (req.log || logger).error({ err }, "Unhandled request error");
-    return res.status(500).json({ error: errorMsgs.unexpectedError() });
+    return res.status(500).json({ error: errorMsgs.unexpected() });
 });
 
 server = app.listen(config.PORT, config.HOST, () => {
