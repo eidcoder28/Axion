@@ -4,6 +4,7 @@ import $ from "cash-dom";
 import Swal from "sweetalert2";
 import templates from "@app/templates.js";
 import * as validators from "@shared/validation-schemas.js";
+import { errorMsgs } from "@shared/messages.js";
 import {
     sendRequest,
     capitalize,
@@ -21,7 +22,9 @@ export default async function showProfile(id, preloaded) {
 
     // I validate the incoming user data here to avoid rendering broken content
     const user = response.user;
-    if (!validators.userSchema.safeParse(user).success) return;
+    if (!validators.userSchema.safeParse(user).success) {
+        return Alert.error({ text: errorMsgs.unexpectedError() });
+    }
 
     const state = {
         skip: 0,
