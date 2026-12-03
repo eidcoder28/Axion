@@ -55,7 +55,7 @@ export function lockEvent(fn) {
             await fn.call(this, e);
         } catch (err) {
             console.error(err);
-            Alert.error({ text: errorMsgs.unexpectedError() });
+            Alert.error({ text: errorMsgs.unexpected() });
         } finally {
             el.data("locked", false).removeClass("disabled");
         }
@@ -76,7 +76,7 @@ export async function sendRequest(options = {}, showLoading = true) {
     } catch (err) {
         console.error(err);
         return {
-            error: toObject(err.response?.data).error || errorMsgs.unexpectedError()
+            error: toObject(err.response?.data).error || errorMsgs.unexpected()
         }
     } finally {
         if (showLoading) Notiflix.Loading.remove();

@@ -23,7 +23,7 @@ export default async function showProfile(id, preloaded) {
     // I validate the incoming user data here to avoid rendering broken content
     const user = response.user;
     if (!validators.userSchema.safeParse(user).success) {
-        return Alert.error({ text: errorMsgs.unexpectedError() });
+        return Alert.error({ text: errorMsgs.unexpected() });
     }
 
     const state = {

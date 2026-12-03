@@ -22,7 +22,7 @@ export const errorMsgs = {
     copyFailed: () => "Failed to copy.",
     rateLimited: () => "Too many requests. Please try again later.",
     invalidRequest: () => "Please re-check your request and try again.",
-    unexpectedError: () => "An unexpected error occurred.",
+    unexpected: () => "An unexpected error occurred.",
     duplicateResource: (label) => formatLabel("{label} already exists in the system.", label),
     notFound: (label) => formatLabel("{label} not found.", label),
 
