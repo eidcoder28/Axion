@@ -78,16 +78,18 @@ async function openAuthModal(type = "signup") {
     await handleAuthSuccess(cfg.successMsg);
 }
 
-async function toggleAuthButtons() {
-    const status = await sendRequest({ url: "/api/v1/me/status" }, false);
-    const loggedIn = !!status.loggedIn;
-    signUpBtn.toggle(!loggedIn);
-    loggedInGroup.toggle(loggedIn);
-}
-
 async function handleAuthSuccess(msg) {
     Alert.success({ text: msg });
-    await Promise.all([toggleAuthButtons(), initQuickInfo()]);
+
+    await initQuickInfo();
+    await toggleAuthButtons();
+}
+
+export async function toggleAuthButtons() {
+    const loggedIn = !!quickInfo.loggedIn;
+
+    signUpBtn.toggle(!loggedIn);
+    loggedInGroup.toggle(loggedIn);
 }
 
 $(document).on("click", ".auth-link", function () {
@@ -110,5 +112,3 @@ $("#signout-btn").on("click", lockEvent(async () => {
 $("#profile-btn").on("click", lockEvent(async () => {
     await showProfile(quickInfo._id);
 }));
-
-toggleAuthButtons();

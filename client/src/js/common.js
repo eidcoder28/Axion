@@ -93,11 +93,14 @@ export function capitalize(str) {
 export let quickInfo = {};
 
 export async function initQuickInfo() {
-    const data = await sendRequest({ url: "/api/v1/me/quick-info" }, false);
-    if (data.success) {
+    const data = await sendRequest({ url: "/api/v1/me" }, false);
+
+    if (data.resetUserInfo) {
         Object.keys(quickInfo).forEach(key => delete quickInfo[key]);
         Object.assign(quickInfo, data);
     }
+
+    return data;
 }
 
 const BaseToast = Swal.mixin({

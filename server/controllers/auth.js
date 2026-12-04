@@ -68,11 +68,10 @@ export async function getUserPosts(req, res) {
     return res.status(200).json({ success: true, posts });
 }
 
-export function getQuickInfo(req, res) {
+export function getAuthStatus(req, res) {
     const { username, _id } = req.user;
-    return res.status(200).json({ success: true, username, _id });
-}
 
-export function getStatus(req, res) {
-    return res.status(200).json({ success: true, loggedIn: req.session.loggedIn });
+    return res.status(200).json({
+        resetUserInfo: true, loggedIn: true, username, _id
+    });
 }
