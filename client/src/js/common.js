@@ -75,8 +75,11 @@ export async function sendRequest(options = {}, showLoading = true) {
         return toObject(response.data);
     } catch (err) {
         console.error(err);
+        const { error, ...restErrData } = toObject(err.response?.data);
+
         return {
-            error: toObject(err.response?.data).error || errorMsgs.unexpected()
+            ...restErrData,
+            error: error || errorMsgs.unexpected()
         }
     } finally {
         if (showLoading) Notiflix.Loading.remove();
