@@ -5,7 +5,7 @@ import { errorMsgs } from "#shared/messages";
 
 export async function requireAuth(req, res, next) {
     if (!req.session.loggedIn || !req.session.userId) {
-        return res.status(401).json({ error: errorMsgs.notAuthenticated() });
+        return res.status(401).json({ resetUserInfo: true, error: errorMsgs.notAuthenticated() });
     }
 
     const user = await models.Users.findById(req.session.userId).select("username").lean();
