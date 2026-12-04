@@ -13,8 +13,7 @@ import {
     getUserProfile,
     getUserPosts,
     signout,
-    getQuickInfo,
-    getStatus
+    getAuthStatus
 } from "#controllers/auth";
 
 const router = express.Router();
@@ -25,7 +24,6 @@ router.post("/auth/signup", authRateLimit, signupValidator, signup);
 router.delete("/auth/signout", requireAuth, signout);
 router.get("/users/:id/profile", requireAuth, getUserProfileValidator, getUserProfile);
 router.get("/users/:id/posts", requireAuth, getUserPostsValidator, getUserPosts);
-router.get("/me/quick-info", requireAuth, getQuickInfo);
-router.get("/me/status", getStatus);
+router.get("/me", requireAuth, getAuthStatus);
 
 export default router;
