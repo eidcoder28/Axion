@@ -12,7 +12,8 @@ import {
     lockEvent,
     copy,
     Alert,
-    query
+    query,
+    userInfo
 } from "@app/common.js";
 import { coreSuccessMsgs } from "@shared/messages.js";
 
@@ -48,6 +49,8 @@ postsContainer.on("click", ".post-like-btn", lockEvent(async function () {
 
     const likesCount = $(this).find(".likes-count");
     likesCount.text(Number(likesCount.text()) + 1);
+    $(this).prop("disabled", true);
+
     Alert.success({ text: coreSuccessMsgs.liked("post") });
 }));
 
@@ -126,6 +129,7 @@ export async function renderPosts(posts = []) {
             .addClass("post-like-btn")
             .attr("data-id", id)
             .html(`<i class="fas fa-thumbs-up"></i> <span class="likes-count">${likes}</span>`)
+            .prop("disabled", post.liked || !userInfo.loggedIn)
             .appendTo(reactions);
 
         $("<button>")

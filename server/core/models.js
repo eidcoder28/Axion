@@ -39,6 +39,12 @@ const postsSchema = new Schema({
 
 postsSchema.index({ user: -1 });
 postsSchema.index({ createdAt: -1, _id: -1 });
+postsSchema.virtual("liked", {
+    ref: "Likes",
+    localField: "_id",
+    foreignField: "post",
+    count: true
+});
 
 const commentsSchema = new Schema({
     post: { type: Schema.Types.ObjectId, ref: "Posts", required: true },
