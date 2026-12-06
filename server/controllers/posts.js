@@ -103,6 +103,10 @@ export async function getPost(req, res) {
     const id = req.params.id;
     const post = await models.Posts.findById(id)
         .populate("user", "-password -email")
+        .populate({
+            path: "liked",
+            match: { user: req.session.userId }
+        })
         .lean();
 
     if (!post) return res.status(404).json({ error: errorMsgs.notFound("Post") });
@@ -111,14 +115,26 @@ export async function getPost(req, res) {
 
 export async function getPosts(req, res) {
     const skip = req.query.skip;
-    const posts = await models.Posts.find({})
+    const query = models.Posts.find({})
         .sort({ createdAt: -1, _id: -1 })
         .skip(skip)
         .limit(config.POSTS_LIMIT)
-        .populate("user", "-password -email")
-        .lean();
+        .populate("user", "-password -email");
 
-    return res.status(200).json({ success: true, posts });
+    if (req.session.userId) {
+        query.populate({
+            path: "liked",
+            match: { user: req.session.userId }
+        });
+    }
+
+    const posts = await query.lean();
+    const normalizedPosts = posts.map(post => ({
+        ...post,
+        liked: Boolean(post.liked)
+    }));
+
+    return res.status(200).json({ success: true, posts: normalizedPosts });
 }
 
 export async function createComment(req, res) {
