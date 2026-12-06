@@ -8,7 +8,7 @@ import {
     sendRequest,
     capitalize,
     lockEvent,
-    quickInfo,
+    userInfo,
     Alert
 } from "@app/common.js";
 import { coreSuccessMsgs } from "@shared/messages.js";
@@ -54,7 +54,7 @@ async function renderComments(state = {}, preFetchedResponse = null) {
             .text(capitalize(user.username))
             .appendTo(header);
 
-        if (user._id === quickInfo._id) {
+        if (user._id === userInfo._id) {
             const buttons = $("<div>").addClass("center").appendTo(header);
 
             // After updates or deletions in renderers, the UI isn't stale because I show

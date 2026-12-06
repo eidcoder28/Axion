@@ -1,5 +1,5 @@
 import "@fortawesome/fontawesome-free/css/all.min.css";
-import { initQuickInfo, query } from "@app/common.js";
+import { initUserInfo, query } from "@app/common.js";
 import $ from "cash-dom";
 import { getPosts, postsState } from "@app/posts/main-feed.js";
 import showProfile from "@app/users/profile.js"; 
@@ -8,7 +8,7 @@ import "@app/posts/create.js";
 
 const userId = query.get("userId");
 
-await initQuickInfo();
+await initUserInfo();
 toggleAuthButtons();
 
 $(document).on("keydown", "[role='button']", function (e) {

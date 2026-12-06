@@ -9,7 +9,7 @@ import {
     sendRequest,
     capitalize,
     lockEvent,
-    quickInfo,
+    userInfo,
     Alert,
     copy,
     generateProfileLink
@@ -33,7 +33,7 @@ export default async function showProfile(id, preloaded) {
         user: {
             username: capitalize(user.username),
             id: user._id,
-            me: user._id === quickInfo._id,
+            me: user._id === userInfo._id,
             profileLink: generateProfileLink(user._id)
         }
     }

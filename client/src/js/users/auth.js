@@ -7,9 +7,9 @@ import templates from "@app/templates.js";
 import {
     sendRequest,
     lockEvent,
-    quickInfo,
+    userInfo,
     Alert,
-    initQuickInfo
+    initUserInfo
 } from "@app/common.js";
 
 const loggedInGroup = $("#auth-buttons");
@@ -81,12 +81,12 @@ async function openAuthModal(type = "signup") {
 async function handleAuthSuccess(msg) {
     Alert.success({ text: msg });
 
-    await initQuickInfo();
+    await initUserInfo();
     await toggleAuthButtons();
 }
 
 export async function toggleAuthButtons() {
-    const loggedIn = !!quickInfo.loggedIn;
+    const loggedIn = !!userInfo.loggedIn;
 
     signUpBtn.toggle(!loggedIn);
     loggedInGroup.toggle(loggedIn);
@@ -110,5 +110,5 @@ $("#signout-btn").on("click", lockEvent(async () => {
 }));
 
 $("#profile-btn").on("click", lockEvent(async () => {
-    await showProfile(quickInfo._id);
+    await showProfile(userInfo._id);
 }));

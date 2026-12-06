@@ -90,14 +90,14 @@ export function capitalize(str) {
     return str.charAt(0).toUpperCase() + str.slice(1);
 }
 
-export let quickInfo = {};
+export let userInfo = {};
 
-export async function initQuickInfo() {
+export async function initUserInfo() {
     const data = await sendRequest({ url: "/api/v1/me" }, false);
 
     if (data.resetUserInfo) {
-        Object.keys(quickInfo).forEach(key => delete quickInfo[key]);
-        Object.assign(quickInfo, data);
+        Object.keys(userInfo).forEach(key => delete userInfo[key]);
+        Object.assign(userInfo, data);
     }
 
     return data;
