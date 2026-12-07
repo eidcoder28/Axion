@@ -62,7 +62,7 @@ export async function getUserPosts(req, res) {
         .sort({ createdAt: -1, _id: -1 })
         .skip(skip)
         .limit(config.USER_POSTS_LIMIT)
-        .populate("user", "-password -email")
+        .populate("user", "username")
         .lean();
 
     return res.status(200).json({ success: true, posts });

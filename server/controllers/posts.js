@@ -102,7 +102,7 @@ export async function createPost(req, res) {
 export async function getPost(req, res) {
     const id = req.params.id;
     const post = await models.Posts.findById(id)
-        .populate("user", "-password -email")
+        .populate("user", "username")
         .populate({
             path: "liked",
             match: { user: req.session.userId }
@@ -119,7 +119,7 @@ export async function getPosts(req, res) {
         .sort({ createdAt: -1, _id: -1 })
         .skip(skip)
         .limit(config.POSTS_LIMIT)
-        .populate("user", "-password -email");
+        .populate("user", "username");
 
     if (req.session.userId) {
         query.populate({
@@ -195,7 +195,7 @@ export async function getComments(req, res) {
         .skip(skip)
         .limit(config.COMMENTS_LIMIT)
         .sort({ createdAt: -1, _id: -1 })
-        .populate("user", "-password -email")
+        .populate("user", "username")
         .lean();
 
     return res.status(200).json({ success: true, comments });
