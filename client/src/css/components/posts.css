@@ -19,6 +19,20 @@
     overflow-wrap: break-word;
 }
 
+.post-like-btn.is-liked {
+    background-color: var(--color-ink);
+    color: var(--color-white);
+}
+
+.post-like-btn.is-liked i {
+    color: var(--color-white);
+}
+
+.post-like-btn.is-liked:hover {
+    background-color: var(--color-ink-soft);
+    color: var(--color-white);
+}
+
 .reactions-container {
     display: flex;
     justify-content: space-between;
