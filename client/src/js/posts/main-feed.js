@@ -40,18 +40,22 @@ postsContainer.on("click", ".post-author", lockEvent(async function () {
 
 postsContainer.on("click", ".post-like-btn", lockEvent(async function () {
     const post = postsState.items.get(this.dataset.id);
+    const likeBtn = $(this);
+    const likesCount = likeBtn.find(".likes-count");
+    const liked = likeBtn.hasClass("is-liked");
+    const increment = liked ? -1 : 1;
+
     const response = await sendRequest({
         url: `/api/v1/posts/${post._id}/like`,
-        method: "POST"
+        method: liked ? "DELETE" : "POST"
     });
 
     if (!response.success) return Alert.error({ text: response.error });
 
-    const likesCount = $(this).find(".likes-count");
-    likesCount.text(Number(likesCount.text()) + 1);
-    $(this).prop("disabled", true);
+    likesCount.text(Number(likesCount.text()) + increment);
+    likeBtn.toggleClass("is-liked");
 
-    Alert.success({ text: coreSuccessMsgs.liked("post") });
+    Alert.success({ text: coreSuccessMsgs.likeToggled("post", !liked) });
 }));
 
 postsContainer.on("click", ".post-comments-btn", lockEvent(async function () {
@@ -94,6 +98,7 @@ export async function renderPosts(posts = []) {
 
     const fragment = new DocumentFragment();
     validPosts.forEach(post => {
+        const likes = Number(post.likes) || 0;
         const user = post.user;
         const id = post._id;
         const card = $("<div>").addClass("card").appendTo(fragment);
@@ -123,14 +128,16 @@ export async function renderPosts(posts = []) {
             .appendTo(card);
 
         const reactions = $("<div>").addClass("reactions-container").appendTo(card);
-        const likes = Number(post.likes) || 0;
-
-        $("<button>")
+        const likeBtn = $("<button>")
             .addClass("post-like-btn")
             .attr("data-id", id)
             .html(`<i class="fas fa-thumbs-up"></i> <span class="likes-count">${likes}</span>`)
-            .prop("disabled", post.liked || !userInfo.loggedIn)
+            .prop("disabled", !userInfo.loggedIn)
             .appendTo(reactions);
+
+        if (post.liked) {
+            likeBtn.addClass("is-liked");
+        }
 
         $("<button>")
             .addClass("post-comments-btn")

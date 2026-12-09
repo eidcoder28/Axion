@@ -25,6 +25,7 @@ export const errorMsgs = {
     unexpected: () => "An unexpected error occurred.",
     duplicateResource: (label) => formatLabel("{label} already exists in the system.", label),
     notFound: (label) => formatLabel("{label} not found.", label),
+    notLiked: () => "Post not liked.",
 
     validation: {
         string: (label) => formatLabel("{label} must be a string.", label),
@@ -43,5 +44,5 @@ export const coreSuccessMsgs = {
     deleted: (label) => formatLabel("{label} deleted.", label),
     created: (label) => formatLabel("{label} created.", label),
     updated: (label) => formatLabel("{label} updated.", label),
-    liked: (label) => formatLabel("{label} liked.", label)
+    likeToggled: (label, liked = true) => formatLabel(`{label} ${liked ? "liked" : "unliked"}.`, label)
 }

@@ -34,6 +34,37 @@ export async function likePost(req, res) {
     return res.status(201).json({ success: true });
 }
 
+export async function unlikePost(req, res) {
+    const id = req.params.id;
+    const session = await mongoose.startSession();
+
+    try {
+        await session.withTransaction(async () => {
+            const result = await models.Likes.deleteOne({
+                post: id,
+                user: req.session.userId
+            }, { session });
+
+
+            if (result.deletedCount === 0) {
+                throw new AppError(errorMsgs.notLiked(), 404);
+            }
+
+            await models.Posts.updateOne({
+                _id: id
+            }, {
+                $inc: {
+                    likes: -1
+                }
+            }, { session });
+        });
+    } finally {
+        await session.endSession();
+    }
+
+    return res.status(200).json({ success: true });
+}
+
 export async function updatePost(req, res) {
     const { content, title } = req.body;
     const id = req.params.id;
