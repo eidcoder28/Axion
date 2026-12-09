@@ -20,7 +20,8 @@ import {
     deletePost,
     createComment,
     updateComment,
-    deleteComment
+    deleteComment,
+    unlikePost
 } from "#controllers/posts";
 
 const router = express.Router();
@@ -31,6 +32,7 @@ router.get("/posts/:id", requireAuth, getPostValidator, getPost);
 router.put("/posts/:id", requireAuth, editPostsValidator, updatePost);
 router.delete("/posts/:id", requireAuth, getPostValidator, deletePost);
 router.post("/posts/:id/like", requireAuth, getPostValidator, likePost);
+router.delete("/posts/:id/like", requireAuth, getPostValidator, unlikePost);
 router.get("/posts/:id/comments", requireAuth, getCommentsValidator, getComments);
 router.post("/posts/:id/comments", requireAuth, commentsValidator, createComment);
 router.put("/comments/:id", requireAuth, editCommentsValidator, updateComment);
