@@ -7,7 +7,7 @@ const router = express.Router();
 
 router.get("/posts", validators.getPostsValidator, controllers.getPosts);
 router.post("/posts", requireAuth, validators.createPostsValidator, controllers.createPost);
-router.get("/posts/:id", requireAuth, validators.getPostValidator, controllers.getPost);
+router.get("/posts/:id", validators.getPostValidator, controllers.getPost);
 router.put("/posts/:id", requireAuth, validators.editPostsValidator, controllers.updatePost);
 router.delete("/posts/:id", requireAuth, validators.getPostValidator, controllers.deletePost);
 router.post("/posts/:id/like", requireAuth, validators.getPostValidator, controllers.likePost);
