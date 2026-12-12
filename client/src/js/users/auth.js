@@ -11,7 +11,7 @@ import {
     Alert,
     initUserInfo
 } from "@app/common.js";
-import { getPosts } from "@app/posts/main-feed.js";
+import { getPosts, postsState } from "@app/posts/main-feed.js";
 
 const loggedInGroup = $("#auth-buttons");
 const signUpBtn = $("#signup-btn");
@@ -83,7 +83,7 @@ async function handleAuthSuccess(msg) {
     Alert.success({ text: msg });
 
     await initUserInfo();
-    await Promise.all([toggleAuthButtons(), getPosts()]);
+    await Promise.all([toggleAuthButtons(), getPosts(postsState.customId)]);
 }
 
 export async function toggleAuthButtons() {
