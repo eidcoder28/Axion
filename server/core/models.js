@@ -28,7 +28,7 @@ const likesSchema = new Schema({
     post: { type: Schema.Types.ObjectId, ref: "Posts", required: true },
 }, { timestamps: true });
 
-likesSchema.index({ user: -1, post: -1 }, { unique: true });
+likesSchema.index({ post: -1, user: -1 }, { unique: true });
 
 const postsSchema = new Schema({
     title: { type: String, trim: true, required: true, maxLength: config.POST_TITLE_MAX_LENGTH },
