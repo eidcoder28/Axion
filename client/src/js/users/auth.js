@@ -93,9 +93,9 @@ export async function toggleAuthButtons() {
     loggedInGroup.toggle(loggedIn);
 }
 
-$(document).on("click", ".auth-link", function () {
-    openAuthModal($(this).data("target"));
-});
+$(document).on("click", ".auth-link", lockEvent(async function () {
+    await openAuthModal($(this).data("target"));
+}));
 
 $("#signup-btn").on("click", lockEvent(async () => {
     await openAuthModal();
