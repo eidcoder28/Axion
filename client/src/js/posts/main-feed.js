@@ -153,12 +153,16 @@ export async function renderPosts(posts = []) {
     postsContainer.append(fragment);
 }
 
-export async function getPosts(customId = null) {
-    const data = await sendRequest({
-        url: customId ? `/api/v1/posts/${customId}` : `/api/v1/posts/?skip=${postsState.skip}`
+export async function getPosts(customId = null, nextSkip = postsState.skip) {
+    const data = await sendRequest(customId ? {
+        url: `/api/v1/posts/${customId}`
+    } : {
+        url: "/api/v1/posts/",
+        params: { skip: nextSkip }
     });
 
     if (!data.success) return Alert.error({ text: data.error });
+    postsState.skip = nextSkip;
     renderPosts(data.posts);
 }
 
@@ -168,8 +172,8 @@ if (!postsState.customId) {
         .prop("disabled", true)
         .html("<i class='fas fa-chevron-left'></i> Prev")
         .on("click", lockEvent(async () => {
-            postsState.skip -= config.POSTS_LIMIT;
-            await getPosts();
+            const nextSkip = postsState.skip - config.POSTS_LIMIT;
+            await getPosts(null, nextSkip);
         }))
         .appendTo(postsNavContainer);
 
@@ -179,8 +183,8 @@ if (!postsState.customId) {
         .on("click", lockEvent(async () => {
             if (postsState.skip + config.POSTS_LIMIT > config.PAGINATION_MAX_SKIP) return;
 
-            postsState.skip += config.POSTS_LIMIT;
-            await getPosts();
+            const nextSkip = postsState.skip + config.POSTS_LIMIT;
+            await getPosts(null, nextSkip);
         }))
         .appendTo(postsNavContainer);
 }

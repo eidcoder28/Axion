@@ -56,17 +56,18 @@ export default async function showProfile(id, preloaded) {
             }));
 
             popup.find("#profile-posts-prev-btn").on("click", lockEvent(async () => {
-                state.skip -= config.USER_POSTS_LIMIT;
-                await renderProfilePosts(state);
+                const nextSkip = state.skip - config.USER_POSTS_LIMIT;
+                await renderProfilePosts(state, null, nextSkip);
             }));
 
             popup.find("#profile-posts-next-btn").on("click", lockEvent(async () => {
                 if (state.skip + config.USER_POSTS_LIMIT > config.PAGINATION_MAX_SKIP) return;
+                let nextSkip = state.skip;
                 if (!state.container.find("#profile-load-posts-btn").length) {
-                    state.skip += config.USER_POSTS_LIMIT;
+                    nextSkip += config.USER_POSTS_LIMIT;
                 }
 
-                await renderProfilePosts(state);
+                await renderProfilePosts(state, null, nextSkip);
             }));
 
             bindProfilePostEvents(state);
