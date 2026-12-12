@@ -13,16 +13,18 @@ import {
 } from "@app/common.js";
 import { coreSuccessMsgs } from "@shared/messages.js";
 
-async function getComments(state = {}) {
+async function getComments(state = {}, skip = state.skip) {
     return await sendRequest({
-        url: `/api/v1/posts/${state.id}/comments/?skip=${state.skip}`
+        url: `/api/v1/posts/${state.id}/comments/`,
+        params: { skip }
     });
 }
 
-async function renderComments(state = {}, preFetchedResponse = null) {
-    const response = preFetchedResponse || await getComments(state);
+async function renderComments(state = {}, preFetchedResponse = null, nextSkip = state.skip) {
+    const response = preFetchedResponse || await getComments(state, nextSkip);
     if (!response.success) return Alert.error({ text: response.error });
 
+    state.skip = nextSkip;
     state.items.clear();
     state.container.empty();
 
@@ -141,15 +143,15 @@ export default async function showComments(postId) {
             }));
 
             popup.find("#comments-prev-btn").on("click", lockEvent(async () => {
-                state.skip -= config.COMMENTS_LIMIT;
-                await renderComments(state);
+                const nextSkip = state.skip - config.COMMENTS_LIMIT;
+                await renderComments(state, null, nextSkip);
             }));
 
             popup.find("#comments-next-btn").on("click", lockEvent(async () => {
                 if (state.skip + config.COMMENTS_LIMIT > config.PAGINATION_MAX_SKIP) return;
 
-                state.skip += config.COMMENTS_LIMIT;
-                await renderComments(state);
+                const nextSkip = state.skip + config.COMMENTS_LIMIT;
+                await renderComments(state, null, nextSkip);
             }));
 
             renderComments(state, response);

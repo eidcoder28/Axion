@@ -49,14 +49,16 @@ export function bindProfilePostEvents(state = {}) {
 
 export async function getProfilePosts(userId, skip = 0) {
     return await sendRequest({
-        url: `/api/v1/users/${userId}/posts/?skip=${skip}`
+        url: `/api/v1/users/${userId}/posts/`,
+        params: { skip }
     });
 }
 
-export async function renderProfilePosts(state = {}, preFetchedResponse = null) {
-    const response = preFetchedResponse || await getProfilePosts(state.user.id, state.skip);
+export async function renderProfilePosts(state = {}, preFetchedResponse = null, nextSkip = state.skip) {
+    const response = preFetchedResponse || await getProfilePosts(state.user.id, nextSkip);
     if (!response.success) return Alert.error({ text: response.error });
 
+    state.skip = nextSkip;
     state.items.clear();
     state.container.empty();
 
