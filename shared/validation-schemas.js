@@ -72,7 +72,8 @@ export const signupSchema = loginSchema.extend({
 export const postSchema = postInputSchema.extend({
     _id: mongoId("post ID"),
     user: userSchema,
-    likes: z.number().int().min(0).default(0)
+    likes: z.number().int().min(0).default(0),
+    liked: z.boolean().optional()
 });
 
 export const commentSchema = commentInputSchema.extend({

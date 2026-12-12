@@ -141,7 +141,11 @@ export async function getPost(req, res) {
         .lean();
 
     if (!post) return res.status(404).json({ error: errorMsgs.notFound("Post") });
-    return res.status(200).json({ success: true, posts: [post] });
+
+    return res.status(200).json({
+        success: true,
+        posts: [{ ...post, liked: Boolean(post.liked) }]
+    });
 }
 
 export async function getPosts(req, res) {
