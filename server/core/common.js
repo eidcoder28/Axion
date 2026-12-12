@@ -10,7 +10,7 @@ export async function requireAuth(req, res, next) {
 
     const user = await models.Users.findById(req.session.userId).select("username").lean();
     if (!user) {
-        return res.status(404).json({ error: errorMsgs.notFound("account") });
+        return res.status(404).json({ resetUserInfo: true, error: errorMsgs.notFound("account") });
     }
 
     req.user = user;
