@@ -1,77 +1,78 @@
 import bcrypt from "bcrypt";
-import models from "#core/models";
+import models from "#core/db-models";
 import config from "#core/config";
-import { errorMsgs } from "#shared/messages";
-import { initSession } from "#core/common";
-import logger from "#core/logger";
-
-const DUMMY_HASH = "$2b$10$CwTycUXWue0Thq9StjUM0uJ8.6J6W9Q/1R5yB9qH2q/9wQ5v4X3eO";
+import { errorMsgs } from "#shared/core-messages";
+import { initSession, destroySession } from "#core/common";
 
 export async function login(req, res) {
     const { username, password } = req.body;
-    const user = await models.Users.findOne({ username }).select("password").lean();
-    const hash = user ? user.password : DUMMY_HASH;
-    const isMatch = await bcrypt.compare(password, hash);
+    const user = await models.User.findOne({ username }).select("password").lean();
+    const isMatch = await bcrypt.compare(password, user.password);
 
     if (!user || !isMatch) {
-        return res.status(401).json({ error: errorMsgs.invalidCredentials() });
+        return res.sendError({
+            statusCode: 401,
+            response: { msg: errorMsgs.invalidCredentials() }
+        });
     }
 
     await initSession(req, user._id);
-    return res.status(200).json({ success: true });
+    return res.sendSuccess();
 }
 
 export async function signup(req, res) {
-    const { username, password, email } = req.body;
-    const hashed = await bcrypt.hash(password, config.BCRYPT_SALT_ROUNDS);
-    const user = await models.Users.create({ username, email, password: hashed });
+    try {
+        const { username, password, email } = req.body;
+        const hashed = await bcrypt.hash(password, config.BCRYPT_SALT_ROUNDS);
+        const user = await models.User.create({ username, email, password: hashed });
 
-    await initSession(req, user._id);
-    return res.status(201).json({ success: true });
-}
+        await initSession(req, user._id);
+        return res.sendSuccess({ statusCode: 201 });
+    } catch (err) {
+        if (err.code === 11000) {
+            const field = err.keyValue.username ? "Username" : "Email";
 
-export function signout(req, res) {
-    req.session.destroy(err => {
-        if (err) {
-            logger.error({ err }, "Failed to destroy session");
-            return res.status(500).json({ error: errorMsgs.sessionDestroyFailed() });
+            return res.sendError({
+                statusCode: 409,
+                response: {
+                    msg: `${field} already exists.`
+                }
+            });
         }
 
-        res.clearCookie("connect.sid");
-        return res.status(200).json({ success: true });
-    });
+        throw err;
+    }
+}
+
+export async function signout(req, res) {
+    const result = await destroySession(req, res);
+    if (!result) {
+        return res.sendError({
+            statusCode: 500,
+            response: { msg: "Failed to destroy session." }
+        });
+    }
+
+    return res.sendSuccess();
 }
 
 export async function getUserProfile(req, res) {
-    const id = req.params.id;
-    const user = await models.Users.findById(id)
-        .select("username")
-        .lean();
-
-    if (!user) {
-        return res.status(404).json({ error: errorMsgs.notFound("User") });
-    }
-
-    return res.status(200).json({ success: true, user });
-}
-
-export async function getUserPosts(req, res) {
-    const id = req.params.id;
     const skip = req.query.skip;
-    const posts = await models.Posts.find({ user: id })
+    const user = req.user;
+    const posts = await models.Post.find({ user: req.session.userId })
         .sort({ createdAt: -1, _id: -1 })
         .skip(skip)
         .limit(config.USER_POSTS_LIMIT)
         .populate("user", "username")
         .lean();
 
-    return res.status(200).json({ success: true, posts });
+    return res.sendSuccess({ response: { user, posts } });
 }
 
 export function getAuthStatus(req, res) {
     const { username, _id } = req.user;
 
-    return res.status(200).json({
-        resetUserInfo: true, loggedIn: true, username, _id
+    return res.sendSuccess({
+        response: { loggedIn: true, username, _id }
     });
 }

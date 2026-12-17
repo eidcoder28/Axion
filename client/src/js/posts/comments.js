@@ -1,47 +1,103 @@
 import CommentEditor from "@app/posts/comment-editor.js";
 import config from "@shared/config.js";
 import $ from "cash-dom";
-import Swal from "sweetalert2";
-import templates from "@app/templates.js";
 import * as validators from "@shared/validation-schemas.js";
+import { successMsgs, errorMsgs } from "@shared/core-messages.js";
 import {
     sendRequest,
     capitalize,
-    lockEvent,
+    lockWhileRunning,
     userInfo,
-    Alert
-} from "@app/common.js";
-import { coreSuccessMsgs } from "@shared/messages.js";
+    Alert,
+    renderEmpty,
+    query,
+    validateArrayItems,
+    generatePostLink,
+    insertEditedBadge
+} from "@app/core/common.js";
 
-async function getComments(state = {}, skip = state.skip) {
-    return await sendRequest({
-        url: `/api/v1/posts/${state.id}/comments/`,
-        params: { skip }
-    });
+const commentState = {
+    skip: 0,
+    items: new Map(),
+    postId: validators.idSchema("post ID").safeParse({ id: query.get("postId") }).data?.id || null,
 }
 
-async function renderComments(state = {}, preFetchedResponse = null, nextSkip = state.skip) {
-    const response = preFetchedResponse || await getComments(state, nextSkip);
-    if (!response.success) return Alert.error({ text: response.error });
+const feed = $("#comments-feed");
+const prevBtn = $("#comments-prev-btn");
+const nextBtn = $("#comments-next-btn");
+const backToPostBtn = $("#back-to-post-btn");
 
-    state.skip = nextSkip;
-    state.items.clear();
-    state.container.empty();
+backToPostBtn.on("click", () => {
+    window.location.href = generatePostLink(commentState.postId);
+});
 
-    const popup = $(Swal.getPopup());
-    const comments = response.comments;
-    const validComments = Array.isArray(comments) ? comments.filter(c => validators.commentSchema.safeParse(c).success) : [];
-    const hasComments = validComments.length > 0;
-    popup.find("#comments-prev-btn").prop("disabled", !state.skip);
-    popup.find("#comments-next-btn").prop("disabled", !hasComments);
+prevBtn.on("click", lockWhileRunning(async () => {
+    await showComments(commentState.skip - config.COMMENTS_LIMIT);
+}));
 
-    if (!hasComments) {
-        $("<div>")
-            .addClass("state-nothing-found")
-            .html("<b>No comments yet.</b>")
-            .appendTo(state.container);
-        return;
+nextBtn.on("click", lockWhileRunning(async () => {
+    const nextSkip = commentState.skip + config.COMMENTS_LIMIT;
+    if (nextSkip > config.PAGINATION_MAX_SKIP) return;
+
+    await showComments(nextSkip);
+}));
+
+feed.on("click", ".comment-edit-btn", lockWhileRunning(async function () {
+    const comment = commentState.items.get(this.dataset.id);
+    const instance = new CommentEditor("Edit comment", comment.content);
+    const result = await instance.open();
+    if (!result.isConfirmed) return;
+
+    const { response } = await sendRequest({
+        url: `/api/v1/comments/${comment._id}`,
+        method: "PUT",
+        body: { content: result.value }
+    });
+
+    if (!response.success) return Alert.error({ text: response.msg });
+
+    const updatedComment = { ...comment, ...response.comment };
+    commentState.items.set(comment._id, updatedComment);
+
+    const card = $(this).closest(".card");
+    card.find(".comment-content").text(response.comment.content);
+
+    insertEditedBadge(card);
+    Alert.success({ text: successMsgs.updated("comment") });
+}));
+
+feed.on("click", ".comment-delete-btn", lockWhileRunning(async function () {
+    const comment = commentState.items.get(this.dataset.id);
+    const { response } = await sendRequest({
+        url: `/api/v1/comments/${comment._id}`,
+        method: "DELETE"
+    });
+
+    if (!response.success) return Alert.error({ text: response.msg });
+
+    commentState.items.delete(comment._id);
+    $(this).closest(".card").remove();
+
+    if (!commentState.items.size) {
+        !commentState.skip
+            ? renderComments()
+            : await showComments(commentState.skip - config.COMMENTS_LIMIT);
     }
+
+    Alert.success({ text: successMsgs.deleted("comment") });
+}));
+
+function renderComments(comments = []) {
+    commentState.items.clear();
+    feed.empty();
+
+    const validComments = validateArrayItems(comments, validators.commentSchema);
+    const hasComments = validComments.length > 0;
+
+    prevBtn.prop("disabled", !commentState.skip);
+    nextBtn.prop("disabled", !hasComments);
+
+    if (!hasComments) return renderEmpty(feed);
 
     const fragment = new DocumentFragment();
     validComments.forEach(comment => {
@@ -49,7 +105,7 @@ async function renderComments(state = {}, preFetchedResponse = null, nextSkip = 
         const id = comment._id;
         const card = $("<div>").addClass("card").appendTo(fragment);
         const header = $("<div>").addClass("space-between").appendTo(card);
-        state.items.set(id, comment);
+        commentState.items.set(id, comment);
 
         $("<h3>")
             .addClass("overflow")
@@ -59,102 +115,44 @@ async function renderComments(state = {}, preFetchedResponse = null, nextSkip = 
         if (user._id === userInfo._id) {
             const buttons = $("<div>").addClass("center").appendTo(header);
 
-            // After updates or deletions in renderers, the UI isn't stale because I show
-            // a SweetAlert2 toast, which will clear the modal (SweetAlert2 is single-instance per page)
             $("<i>")
-                .addClass("fas fa-pen-to-square icon-helper comment-edit-btn")
-                .attr({
-                    role: "button",
-                    tabindex: "0",
-                    "data-id": id
-                })
+                .addClass("fas fa-pen-to-square icon comment-edit-btn")
+                .attr({ role: "button", tabindex: "0", "data-id": id })
                 .appendTo(buttons);
 
             $("<i>")
-                .addClass("fas fa-trash icon-helper comment-delete-btn")
+                .addClass("fas fa-trash icon comment-delete-btn")
                 .attr({ role: "button", tabindex: "0", "data-id": id })
                 .appendTo(buttons);
         }
 
         $("<p>")
+            .addClass("comment-content")
             .text(comment.content)
             .appendTo(card);
 
         if (comment.editedAt) {
-            $("<small>")
-                .text("(Edited)")
-                .css("color", "gray")
-                .appendTo(card);
+            insertEditedBadge(card);
         }
     });
 
-    state.container.append(fragment);
+    feed.append(fragment);
 }
 
-export default async function showComments(postId) {
-    const state = {
-        id: postId,
-        skip: 0,
-        container: null,
-        items: new Map()
-    };
-
-    const response = await getComments(state);
-    if (!response.success) {
-        return Alert.error({ text: response.error });
+export default async function showComments(nextSkip = commentState.skip) {
+    if (!commentState.postId) {
+        Alert.error({ text: errorMsgs.validation.invalidFormat("post ID") });
+        backToPostBtn.prop("disabled", true);
+        return;
     }
 
-    Swal.fire({
-        title: "Comments",
-        html: templates.postComments(),
-        stopKeydownPropagation: false,
-        showConfirmButton: false,
-        showCloseButton: true,
-        didOpen: () => {
-            const popup = $(Swal.getPopup());
-            state.container = popup.find("#comments-container");
-
-            popup.on("click", ".comment-edit-btn", lockEvent(async function () {
-                const commentId = this.dataset.id;
-                const comment = state.items.get(commentId);
-                const instance = new CommentEditor("Edit comment", comment.content);
-                const result = await instance.open();
-                if (!result.isConfirmed) return;
-
-                const response = await sendRequest({
-                    url: `/api/v1/comments/${commentId}`,
-                    method: "PUT",
-                    body: { content: result.value }
-                });
-
-                if (!response.success) return Alert.error({ text: response.error });
-                Alert.success({ text: coreSuccessMsgs.updated("comment") });
-            }));
-
-            popup.on("click", ".comment-delete-btn", lockEvent(async function () {
-                const commentId = this.dataset.id;
-                const response = await sendRequest({
-                    url: `/api/v1/comments/${commentId}`,
-                    method: "DELETE"
-                });
-
-                if (!response.success) return Alert.error({ text: response.error });
-                Alert.success({ text: coreSuccessMsgs.deleted("comment") });
-            }));
-
-            popup.find("#comments-prev-btn").on("click", lockEvent(async () => {
-                const nextSkip = state.skip - config.COMMENTS_LIMIT;
-                await renderComments(state, null, nextSkip);
-            }));
-
-            popup.find("#comments-next-btn").on("click", lockEvent(async () => {
-                if (state.skip + config.COMMENTS_LIMIT > config.PAGINATION_MAX_SKIP) return;
-
-                const nextSkip = state.skip + config.COMMENTS_LIMIT;
-                await renderComments(state, null, nextSkip);
-            }));
-
-            renderComments(state, response);
-        }
+    const { response } = await sendRequest({
+        url: `/api/v1/posts/${commentState.postId}/comments/?skip=${nextSkip}`,
+        requireAuth: false
     });
+
+    if (!response.success) return Alert.error({ text: response.msg });
+
+    commentState.skip = nextSkip;
+    renderComments(response.comments);
 }

@@ -2,7 +2,7 @@
 
 @import url('./components/forms.css') layer(components);
 @import url('./components/dialogs.css') layer(components);
-@import url('./components/posts.css') layer(components);
+@import url('./components/feed.css') layer(components);
 @import url('./utils.css') layer(utilities);
 @import url("./layout.css") layer(layout);
 @import url('./base.css') layer(base);

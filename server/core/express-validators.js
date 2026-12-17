@@ -1,26 +1,29 @@
 import validate, { setGlobalOptions } from "express-zod-safe";
 import * as sharedValidators from "#shared/validation-schemas";
-import * as validators from "#core/validation-schemas";
-import { errorMsgs } from "#shared/messages";
+import * as validators from "#extras/validation-schemas";
+import { errorMsgs } from "#shared/core-messages";
+import { OperationalError } from "#core/common";
 
 setGlobalOptions({
-    handler: (data, req, res) => {
+    handler: (data) => {
         const msg = data[0].errors.issues[0].message || errorMsgs.invalidCredentials();
-        return res.status(400).json({ error: msg });
+        throw new OperationalError(msg);
     }
 });
 
-export const createPostsValidator = validate({ body: sharedValidators.postInputSchema });
-export const editPostsValidator = validate({ params: sharedValidators.idSchema("post ID"), body: sharedValidators.postInputSchema });
-export const getPostsValidator = validate({ query: validators.skipSchema });
-export const getPostValidator = validate({ params: sharedValidators.idSchema("post ID") });
+export const createPost = validate({ body: sharedValidators.postInputSchema });
+export const updatePost = validate({ params: sharedValidators.idSchema("post ID"), body: sharedValidators.postInputSchema });
+export const getPosts = validate({ query: validators.skipSchema });
+export const getPost = validate({ params: sharedValidators.idSchema("post ID") });
+export const deletePost = validate({ params: sharedValidators.idSchema("post ID") });
+export const likePost = validate({ params: sharedValidators.idSchema("post ID") });
+export const unlikePost = validate({ params: sharedValidators.idSchema("post ID") });
 
-export const commentsValidator = validate({ params: sharedValidators.idSchema("post ID"), body: sharedValidators.commentInputSchema });
-export const editCommentsValidator = validate({ params: sharedValidators.idSchema("comment ID"), body: sharedValidators.commentInputSchema });
-export const getCommentsValidator = validate({ query: validators.skipSchema, params: sharedValidators.idSchema("post ID") });
-export const getCommentValidator = validate({ params: sharedValidators.idSchema("comment ID") });
+export const createComment = validate({ params: sharedValidators.idSchema("post ID"), body: sharedValidators.commentInputSchema });
+export const updateComment = validate({ params: sharedValidators.idSchema("comment ID"), body: sharedValidators.commentInputSchema });
+export const getComments = validate({ query: validators.skipSchema, params: sharedValidators.idSchema("post ID") });
+export const deleteComment = validate({ params: sharedValidators.idSchema("comment ID") });
 
-export const loginValidator = validate({ body: sharedValidators.loginSchema });
-export const getUserProfileValidator = validate({ params: sharedValidators.idSchema("user ID") });
-export const getUserPostsValidator = validate({ query: validators.skipSchema, params: sharedValidators.idSchema("user ID") });
-export const signupValidator = validate({ body: sharedValidators.signupSchema });
+export const login = validate({ body: sharedValidators.loginSchema });
+export const signup = validate({ body: sharedValidators.signupSchema });
+export const getUserProfile = validate({ query: validators.skipSchema });

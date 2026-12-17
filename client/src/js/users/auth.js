@@ -1,20 +1,15 @@
-import showProfile from "@app/users/profile.js";
 import config from "@shared/config.js";
 import * as validators from "@shared/validation-schemas.js";
 import $ from "cash-dom";
 import Swal from "sweetalert2";
-import templates from "@app/templates.js";
+import templates from "@app/core/templates.js";
 import {
     sendRequest,
-    lockEvent,
-    userInfo,
+    lockWhileRunning,
     Alert,
-    initUserInfo
-} from "@app/common.js";
-import { getPosts, postsState } from "@app/posts/main-feed.js";
+    handleAuthSuccess
+} from "@app/core/common.js";
 
-const loggedInGroup = $("#auth-buttons");
-const signUpBtn = $("#signup-btn");
 const authConfig = {
     login: {
         html: templates.userLogin,
@@ -69,45 +64,35 @@ async function openAuthModal(type = "signup") {
 
     if (!result.isConfirmed) return;
 
-    const response = await sendRequest({
+    const { response } = await sendRequest({
         url: cfg.endpoint,
         method: "POST",
-        body: result.value
+        body: result.value,
+        requireAuth: false
     });
 
-    if (!response.success) return Alert.error({ text: response.error });
-    await handleAuthSuccess(cfg.successMsg);
+    if (!response.success) return Alert.error({ text: response.msg });
+    await handleAuthSuccess({ msg: cfg.successMsg });
 }
 
-async function handleAuthSuccess(msg) {
-    Alert.success({ text: msg });
-
-    await initUserInfo();
-    await Promise.all([toggleAuthButtons(), getPosts(postsState.customId)]);
-}
-
-export async function toggleAuthButtons() {
-    const loggedIn = !!userInfo.loggedIn;
-
-    signUpBtn.toggle(!loggedIn);
-    loggedInGroup.toggle(loggedIn);
-}
-
-$(document).on("click", ".auth-link", lockEvent(async function () {
+$(document).on("click", ".auth-link", lockWhileRunning(async function () {
     await openAuthModal($(this).data("target"));
 }));
 
-$("#signup-btn").on("click", lockEvent(async () => {
+$("#signup-btn").on("click", lockWhileRunning(async () => {
     await openAuthModal();
 }));
 
-$("#signout-btn").on("click", lockEvent(async () => {
-    const response = await sendRequest({ url: "/api/v1/auth/signout", method: "DELETE" });
-    if (!response.success) return Alert.error({ text: response.error });
+$("#signout-btn").on("click", lockWhileRunning(async () => {
+    const { response } = await sendRequest({
+        url: "/api/v1/auth/signout",
+        method: "DELETE"
+    });
 
-    await handleAuthSuccess("You have been logged out!");
-}));
+    if (!response.success) return Alert.error({ text: response.msg });
 
-$("#profile-btn").on("click", lockEvent(async () => {
-    await showProfile(userInfo._id);
+    await handleAuthSuccess({
+        msg: "You have been logged out!",
+        home: window.location.pathname === "/profile"
+    });
 }));

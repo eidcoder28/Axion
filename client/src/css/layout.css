@@ -12,6 +12,14 @@ footer {
     align-items: center;
 }
 
+header a {
+    text-decoration: none;
+}
+
+#auth-buttons {
+    display: none;
+}
+
 .logo {
     font-size: 1.3125rem;
     font-weight: bold;
@@ -38,17 +46,12 @@ main {
     overflow: auto;
 }
 
-#posts-container {
-    min-height: 0;
-    flex: 1;
-    overflow: auto;
-}
-
 footer {
     margin: 0 1rem 0.75rem;
 }
 
 @media (max-width: 37.5rem) {
+
     header,
     footer {
         margin-left: 0.625rem;

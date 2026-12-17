@@ -1,0 +1,6 @@
+{
+    "[javascript]": {
+        "editor.colorDecorators": false
+    },
+    "chat.disableAIFeatures": true
+}

@@ -1,15 +1,12 @@
 import "@fortawesome/fontawesome-free/css/all.min.css";
-import { initUserInfo, query } from "@app/common.js";
-import $ from "cash-dom";
-import { getPosts, postsState } from "@app/posts/main-feed.js";
-import showProfile from "@app/users/profile.js"; 
-import { toggleAuthButtons } from "@app/users/auth.js";
+import "@app/core/components.js";
 import "@app/posts/create.js";
-
-const userId = query.get("userId");
+import "@app/users/auth.js";
+import $ from "cash-dom";
+import { initUserInfo, toggleAuthButtons, userInfo } from "@app/core/common.js";
 
 await initUserInfo();
-toggleAuthButtons();
+if (userInfo.loggedIn) toggleAuthButtons();
 
 $(document).on("keydown", "[role='button']", function (e) {
     if (e.key === "Enter" || e.key === " ") {
@@ -19,8 +16,17 @@ $(document).on("keydown", "[role='button']", function (e) {
     }
 });
 
-if (userId) {
-    showProfile(userId, true);
-} else {
-    getPosts(postsState.customId);
+const path = window.location.pathname;
+
+if (path === "/") {
+    const { getFeed, feedState } = await import("@app/posts/feed.js");
+    getFeed(feedState.customId);
+    document.addEventListener("auth:changed", () => getFeed(feedState.customId));
+} else if (path === "/profile") {
+    const { default: showProfile } = await import("@app/users/profile.js");
+    showProfile();
+} else if (path === "/comments") {
+    const { default: showComments } = await import("@app/posts/comments.js");
+    showComments();
+    document.addEventListener("auth:changed", () => showComments());
 }

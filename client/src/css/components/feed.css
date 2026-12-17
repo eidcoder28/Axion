@@ -1,3 +1,11 @@
+#feed,
+#profile-feed,
+#comments-feed {
+    min-height: 0;
+    flex: 1;
+    overflow: auto;
+}
+
 .card,
 .state-nothing-found {
     background-color: var(--color-surface);
@@ -15,8 +23,16 @@
     font-size: 1.125rem;
 }
 
+.comment-actions-container {
+    margin-bottom: 0.938rem;
+}
+
 .post-content {
     overflow-wrap: break-word;
+}
+
+.post-author {
+    color: red;
 }
 
 .post-like-btn.is-liked {
@@ -33,7 +49,7 @@
     color: var(--color-white);
 }
 
-.reactions-container {
+.post-actions-container {
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -46,7 +62,7 @@
     overflow: auto;
 }
 
-.reactions-container button {
+.post-actions-container button {
     background-color: var(--color-surface);
     text-align: center;
     display: flex;
@@ -60,11 +76,15 @@
     color: var(--color-ink);
 }
 
-.reactions-container button:hover {
+.post-actions-container button:hover {
     background-color: var(--color-accent-light);
 }
 
-.reactions-container i {
+.post-actions-container i {
     font-size: 1.25rem;
     color: var(--color-accent);
+}
+
+.is-edited {
+    color: var(--color-muted);
 }

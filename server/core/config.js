@@ -1,6 +1,6 @@
 import "dotenv/config";
 import sharedConfig from "#shared/config";
-import { envSchema } from "#core/validation-schemas";
+import { envSchema } from "#extras/validation-schemas";
 
 const parsed = envSchema.safeParse(process.env);
 

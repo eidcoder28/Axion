@@ -28,14 +28,15 @@
     max-width: 100%;
 }
 
-.icon-helper {
+.icon {
+    color: var(--color-accent);
     cursor: pointer;
     transition: color 0.3s ease;
     font-size: 1.125rem;
 }
 
-.icon-helper:hover {
-    color: var(--color-accent);
+.icon:hover {
+    color: var(--color-accent-hover);
 }
 
 .truncate {

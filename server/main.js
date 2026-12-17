@@ -1,17 +1,19 @@
 import config from "#core/config";
-import express from "express";
 import path from "path";
 import session from "express-session";
 import MongoStore from "connect-mongo";
 import helmet from "helmet";
-import { errorMsgs } from "#shared/messages";
+import { errorMsgs } from "#shared/core-messages";
 import postsRouter from "#routes/posts";
 import authRouter from "#routes/auth";
 import { limit } from "#core/common";
-import { connectMongo } from "#core/database";
+import { connectMongo } from "#core/db-lifecycle";
 import logger from "#core/logger";
 import pinoHttp from "pino-http";
 import mongoose from "mongoose";
+import app from "#core/app";
+import express from "express";
+import "#extras/express-responses";
 
 let isShuttingDown = false;
 let server;
@@ -70,7 +72,6 @@ process.once("unhandledRejection", (reason) => {
 await connectMongo();
 
 const __dirname = import.meta.dirname;
-const app = express();
 const clientDistPath = path.join(__dirname, "..", "client", "dist");
 
 app.use(pinoHttp({
@@ -97,8 +98,9 @@ app.get("/health", limit(), (req, res) => {
     const dbReady = mongoose.connection.readyState === 1;
     const healthy = dbReady && !isShuttingDown;
 
-    return res.status(healthy ? 200 : 503).json({
-        status: healthy ? "ok" : "degraded",
+    return res.sendSuccess({
+        statusCode: healthy ? 200 : 503,
+        response: { status: healthy ? "ok" : "degraded" }
     });
 });
 
@@ -127,25 +129,44 @@ app.get("/", (req, res) => {
     return res.sendFile(path.join(clientDistPath, "index.html"));
 });
 
+app.get("/profile", (req, res) => {
+    if (!req.session.loggedIn) return res.redirect("/");
+
+    return res.sendFile(path.join(clientDistPath, "profile.html"));
+});
+
+app.get("/comments", (req, res) => {
+    return res.sendFile(path.join(clientDistPath, "comments.html"));
+});
+
 app.use((req, res) => {
-    return res.status(404).json({ error: errorMsgs.notFound("route") });
+    // TODO: Block visiting <page>.html
+    return res.sendError({
+        statusCode: 404,
+        response: { msg: errorMsgs.notFound("route") }
+    });
 });
 
 app.use((err, req, res, next) => {
-    if (err.type === "entity.parse.failed") {
-        return res.status(400).json({ error: errorMsgs.invalidRequest() });
+    if (!err.isOperational) {
+        if (err.type === "entity.parse.failed") {
+            return res.sendError({
+                statusCode: 400,
+                response: { msg: "Please check your request and try again." }
+            });
+        }
+
+        (req.log || logger).error({ err }, "Unhandled request error");
     }
 
-    if (err.isOperational) {
-        return res.status(err.statusCode).json({ error: err.message });
-    }
-
-    if (err.code === 11000) {
-        return res.status(409).json({ error: errorMsgs.duplicateResource("resource") });
-    }
-
-    (req.log || logger).error({ err }, "Unhandled request error");
-    return res.status(500).json({ error: errorMsgs.unexpected() });
+    return res.sendError({
+        statusCode: err.statusCode || 500,
+        response: {
+            msg: err.isOperational && err.message
+                ? err.message
+                : errorMsgs.unexpected()
+        }
+    });
 });
 
 server = app.listen(config.PORT, () => {

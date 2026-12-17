@@ -4,13 +4,6 @@ const templates = {
 <textarea id="post-editor-content" placeholder="Enter post content..."></textarea>
 `,
 
-  postComments: () => `
-<div id="comments-container" class="scroll-container"></div>
-<div class="center">
-  <button id="comments-prev-btn" disabled><i class="fas fa-caret-left"></i></button>
-  <button id="comments-next-btn"><i class="fas fa-caret-right"></i></button>
-</div>`,
-
   userLogin: () => `
 <div class="auth-modal">
     <div class="auth-modal-inputs">
@@ -38,31 +31,26 @@ const templates = {
 </div>
 `,
 
-  userProfile: (state) => `
-<div class="card center">
-    <p class="truncate">
-        <b>Profile:</b>
-        <a href="${state.profileLink}" target="_blank">${state.profileLink}</a>
-    </p>
+  appHeader: () => `
+<header>
+  <a href="/" class="logo">Axion</a>
+  <div class="center">
+    <i class="fas fa-user-plus icon" id="signup-btn" role="button" tabindex="0"></i>
+    <div id="auth-buttons">
+      <a href="/profile">
+        <i class="fas fa-user icon"></i>
+      </a>
+      <i class="fas fa-plus icon" id="create-post-btn" role="button" tabindex="0"></i>
+      <i class="fas fa-sign-out icon" id="signout-btn" role="button" tabindex="0"></i>
+    </div>
+  </div>
+</header>
+`,
 
-    <i id="copy-profile-link" role="button" tabindex="0" class="fas fa-copy icon-helper"></i>
-</div>
-
-<div id="user-posts-container" class="scroll-container">
-  <button id="profile-load-posts-btn" class="w-full">
-    <i class="fas fa-download"></i>
-    Load posts
-  </button>
-</div>
-
-<div class="center" style="margin-top: 10px">
-  <button id="profile-posts-prev-btn" disabled>
-    <i class="fas fa-caret-left"></i>
-  </button>
-  <button id="profile-posts-next-btn">
-    <i class="fas fa-caret-right"></i>
-  </button>
-</div>
+  appFooter: () => `
+<footer>
+  <p>&copy; 2026 Axion</p>
+</footer>
 `
 }
 

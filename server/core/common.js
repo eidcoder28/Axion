@@ -1,16 +1,31 @@
-import models from "#core/models";
-import { rateLimit, ipKeyGenerator } from "express-rate-limit";
+import models from "#core/db-models";
 import config from "#core/config";
-import { errorMsgs } from "#shared/messages";
+import logger from "#core/logger";
+import { errorMsgs } from "#shared/core-messages";
+import { rateLimit, ipKeyGenerator } from "express-rate-limit";
 
 export async function requireAuth(req, res, next) {
     if (!req.session.loggedIn || !req.session.userId) {
-        return res.status(401).json({ resetUserInfo: true, error: errorMsgs.notAuthenticated() });
+        return res.sendError({
+            statusCode: 401,
+            response: {
+                msg: errorMsgs.notAuthenticated(),
+                loggedIn: false
+            }
+        });
     }
 
-    const user = await models.Users.findById(req.session.userId).select("username").lean();
+    const user = await models.User.findById(req.session.userId).select("username").lean();
+
     if (!user) {
-        return res.status(404).json({ error: errorMsgs.notFound("account") });
+        await destroySession(req, res);
+        return res.sendError({
+            statusCode: 401,
+            response: {
+                msg: errorMsgs.notFound("account"),
+                loggedIn: false
+            }
+        });
     }
 
     req.user = user;
@@ -18,16 +33,17 @@ export async function requireAuth(req, res, next) {
 }
 
 export function limit(options = {}) {
-    const { error = errorMsgs.rateLimited(), ...rateLimitOptions } = options;
+    const { error = "Too many requests. Please try again later.", ...rateLimitOptions } = options;
 
     return rateLimit({
         windowMs: config.RATE_LIMIT_WINDOW_MS,
         limit: config.MAIN_RATE_LIMIT_MAX_REQ,
-        message: {
-            status: 429, error
-        },
         standardHeaders: true,
         legacyHeaders: false,
+        handler: (req, res) => res.sendError({
+            statusCode: 429,
+            response: { msg: error }
+        }),
         keyGenerator: (req) => {
             if (req.session?.loggedIn) {
                 return req.session.userId;
@@ -39,19 +55,10 @@ export function limit(options = {}) {
     });
 }
 
-export class AppError extends Error {
-    constructor(msg, statusCode = 400) {
-        super(msg);
-        this.name = this.constructor.name;
-        this.statusCode = statusCode;
-        this.isOperational = true;
-    }
-}
-
 export function initSession(req, userId) {
     return new Promise((resolve, reject) => {
         req.session.regenerate(regenErr => {
-            const fail = () => reject(new AppError(errorMsgs.sessionInitFailed(), 500));
+            const fail = () => reject(new OperationalError("Session initialization failed.", 500));
             if (regenErr) return fail();
 
             req.session.loggedIn = true;
@@ -63,4 +70,27 @@ export function initSession(req, userId) {
             });
         });
     });
+}
+
+export function destroySession(req, res) {
+    return new Promise((resolve) => {
+        req.session.destroy((err) => {
+            if (err) {
+                logger.error({ err }, "Failed to destroy session");
+                return resolve(false);
+            }
+
+            res.clearCookie("connect.sid");
+            resolve(true);
+        });
+    });
+}
+
+export class OperationalError extends Error {
+    constructor(msg, statusCode = 400) {
+        super(msg);
+        this.name = this.constructor.name;
+        this.statusCode = statusCode;
+        this.isOperational = true;
+    }
 }

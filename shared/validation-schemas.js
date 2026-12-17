@@ -1,6 +1,6 @@
 import { z } from "zod";
 import config from "#shared/config";
-import { errorMsgs } from "#shared/messages";
+import { errorMsgs } from "#shared/core-messages";
 
 function baseStr(label) {
     return z.string({
@@ -73,7 +73,8 @@ export const postSchema = postInputSchema.extend({
     _id: mongoId("post ID"),
     user: userSchema,
     likes: z.number().int().min(0).default(0),
-    liked: z.boolean().optional()
+    likedByMe: z.boolean().optional(),
+    editedAt: z.coerce.date().nullable()
 });
 
 export const commentSchema = commentInputSchema.extend({

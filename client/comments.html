@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Axion Light | Post Comments</title>
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="stylesheet" href="/src/css/main.css" />
+</head>
+
+<body>
+    <app-header></app-header>
+
+    <main>
+        <div class="center comment-actions-container">
+            <button id="back-to-post-btn">Back to post</button>
+            <!-- TODO: Add create comment button -->
+        </div>
+
+        <div id="comments-feed"></div>
+
+        <div class="center">
+            <button id="comments-prev-btn" disabled>
+                <i class="fas fa-caret-left"></i>
+            </button>
+
+            <button id="comments-next-btn">
+                <i class="fas fa-caret-right"></i>
+            </button>
+        </div>
+    </main>
+
+    <app-footer></app-footer>
+
+    <script type="module" src="/src/js/main.js"></script>
+</body>
+</html>

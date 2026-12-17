@@ -1,7 +1,6 @@
-import config from "@shared/config.js";
 import * as validators from "@shared/validation-schemas.js";
 import Swal from "sweetalert2";
-import { errorMsgs } from "@shared/messages.js";
+import { errorMsgs } from "@shared/core-messages.js";
 
 export default class CommentEditor {
     #instance;
@@ -22,9 +21,6 @@ export default class CommentEditor {
             inputPlaceholder: "Enter value...",
             showCancelButton: true,
             confirmButtonText: "Submit",
-            inputAttributes: {
-                maxLength: config.COMMENTS_MAX_LENGTH
-            },
 
             preConfirm: result => {
                 const parsed = validators.commentInputSchema.safeParse({ content: result });

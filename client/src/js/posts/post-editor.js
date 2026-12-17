@@ -1,16 +1,15 @@
-import config from "@shared/config.js";
 import * as validators from "@shared/validation-schemas.js";
 import $ from "cash-dom";
 import Swal from "sweetalert2";
-import templates from "@app/templates.js";
-import { errorMsgs } from "@shared/messages.js";
+import templates from "@app/core/templates.js";
+import { errorMsgs } from "@shared/core-messages.js";
 
 export default class PostEditor {
     #instance;
 
     constructor(title = "Post editor", initial = {}) {
         this.title = title;
-        this.initial = { title: initial.title ?? "", content: initial.content ?? ""};
+        this.initial = { title: initial.title ?? "", content: initial.content ?? "" };
         this.#instance = null;
     }
 
@@ -25,13 +24,8 @@ export default class PostEditor {
             didOpen: () => {
                 const popup = $(Swal.getPopup());
 
-                popup.find("#post-editor-title")
-                    .val(this.initial.title)
-                    .attr("maxLength", config.POST_TITLE_MAX_LENGTH);
-
-                popup.find("#post-editor-content")
-                    .val(this.initial.content)
-                    .attr("maxLength", config.POST_CONTENT_MAX_LENGTH);
+                popup.find("#post-editor-title").val(this.initial.title);
+                popup.find("#post-editor-content").val(this.initial.content)
             },
 
             preConfirm: () => {
