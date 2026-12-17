@@ -1,13 +1,13 @@
 import PostEditor from "@app/posts/post-editor.js";
 import $ from "cash-dom";
+import { successMsgs } from "@shared/core-messages.js";
 import {
-    lockEvent,
+    lockWhileRunning,
     sendRequest,
     Alert
-} from "@app/common.js";
-import { coreSuccessMsgs } from "@shared/messages.js";
+} from "@app/core/common.js";
 
-$("#create-post-btn").on("click", lockEvent(async () => {
+$("#create-post-btn").on("click", lockWhileRunning(async () => {
     const instance = new PostEditor("Create post");
     const result = await instance.open();
     if (!result.isConfirmed) return;
@@ -19,5 +19,5 @@ $("#create-post-btn").on("click", lockEvent(async () => {
     });
 
     if (!response.success) return Alert.error({ text: response.error });
-    Alert.success({ text: coreSuccessMsgs.created("post") });
+    Alert.success({ text: successMsgs.created("post") });
 }));

@@ -2,10 +2,16 @@ import $ from "cash-dom";
 import Swal from "sweetalert2";
 import { marked } from "marked";
 import DOMPurify from "dompurify";
-import axios from "axios";
 import config from "@shared/config.js";
-import { errorMsgs } from "@shared/messages.js";
-import Notiflix from "notiflix";
+import { errorMsgs } from "@shared/core-messages.js";
+import "@bprogress/core/css";
+import { BProgress } from "@bprogress/core";
+
+BProgress.configure({
+    showSpinner: false,
+    trickleSpeed: 200,
+    minimum: 0.1,
+});
 
 function toObject(obj) {
     return Object.prototype.toString.call(obj) === "[object Object]" ? obj : {};
@@ -16,7 +22,7 @@ export async function copy(text) {
         await navigator.clipboard.writeText(text);
         Alert.success({ text: "Copied!" });
     } catch {
-        Alert.error({ text: errorMsgs.copyFailed() });
+        Alert.error({ text: "Failed to copy." });
     }
 }
 
@@ -24,24 +30,29 @@ export function renderSafeHtml(raw, parse = true) {
     const parsed = parse ? marked.parse(raw) : raw;
     return DOMPurify.sanitize(parsed, {
         ALLOWED_TAGS: config.ALLOWED_TAGS,
-        ALLOWED_ATTR: config.ALLOWED_ATTR,
         KEEP_CONTENT: false
     }).trim();
 }
 
-function buildQueryLink(key, value) {
-    return `${window.location.origin}${window.location.pathname}?${key}=${encodeURIComponent(value)}`;
+export function validateArrayItems(arr, schema) {
+    return arr.flatMap(item => {
+        const result = schema.safeParse(item);
+        return result.success ? [result.data] : [];
+    });
 }
 
-export function generatePostLink(postId) {
-    return buildQueryLink("postId", postId);
+export function generatePostLink(postId, comments = false) {
+    return `${window.location.origin}${comments ? "/comments" : ""}?postId=${postId}`;
 }
 
-export function generateProfileLink(userId) {
-    return buildQueryLink("userId", userId);
+export function renderEmpty(container) {
+    $("<div>")
+        .addClass("state-nothing-found")
+        .append($("<b>").text("No data found."))
+        .appendTo(container);
 }
 
-export function lockEvent(fn) {
+export function lockWhileRunning(fn) {
     return async function (e) {
         const el = $(e.currentTarget);
         if (el.data("locked")) return;
@@ -55,30 +66,55 @@ export function lockEvent(fn) {
         } finally {
             el.data("locked", false).removeClass("disabled");
         }
-    };
+    }
 }
 
-export async function sendRequest(options = {}, showLoading = true) {
-    const { body, ...requestConfig } = options;
-    if (showLoading) Notiflix.Loading.standard("Working on it...");
+export async function sendRequest(options = {}) {
+    const {
+        body,
+        requireAuth = true,
+        loading = true,
+        ...requestConfig
+    } = options;
+
+    if (loading) BProgress.start();
 
     try {
-        const response = await axios({
+        if (requireAuth && !userInfo.loggedIn) {
+            return {
+                error: errorMsgs.notAuthenticated()
+            }
+        }
+
+        const response = await fetch(requestConfig.url, {
             ...requestConfig,
-            data: body
+            headers: {
+                "Content-Type": "application/json",
+                ...requestConfig.headers
+            },
+            body: JSON.stringify(body)
         });
 
-        return toObject(response.data);
+        const data = toObject(await response.json());
+
+        if (!response.ok) {
+            const { error, ...restErrData } = data;
+
+            return {
+                ...restErrData,
+                error: error || errorMsgs.unexpected()
+            }
+        }
+
+        return data;
     } catch (err) {
         console.error(err);
-        const { error, ...restErrData } = toObject(err.response?.data);
 
         return {
-            ...restErrData,
-            error: error || errorMsgs.unexpected()
+            error: errorMsgs.unexpected()
         }
     } finally {
-        if (showLoading) Notiflix.Loading.remove();
+        if (loading) BProgress.done();
     }
 }
 
@@ -89,14 +125,16 @@ export function capitalize(str) {
 export let userInfo = {};
 
 export async function initUserInfo() {
-    const data = await sendRequest({ url: "/api/v1/me" }, false);
+    const data = await sendRequest({
+        url: "/api/v1/me/status",
+        loading: false,
+        requireAuth: false
+    });
 
     if (data.resetUserInfo) {
         Object.keys(userInfo).forEach(key => delete userInfo[key]);
         Object.assign(userInfo, data);
     }
-
-    return data;
 }
 
 const BaseToast = Swal.mixin({

@@ -1,14 +1,18 @@
 import models from "#core/models";
 import { rateLimit, ipKeyGenerator } from "express-rate-limit";
 import config from "#core/config";
-import { errorMsgs } from "#shared/messages";
+import { errorMsgs } from "#shared/core-messages";
 
 export async function requireAuth(req, res, next) {
     if (!req.session.loggedIn || !req.session.userId) {
-        return res.status(401).json({ resetUserInfo: true, error: errorMsgs.notAuthenticated() });
+        return res.status(401).json({
+            resetUserInfo: true,
+            error: errorMsgs.notAuthenticated()
+        });
     }
 
-    const user = await models.Users.findById(req.session.userId).select("username").lean();
+    const user = await models.User.findById(req.session.userId).select("username").lean();
+
     if (!user) {
         return res.status(404).json({ resetUserInfo: true, error: errorMsgs.notFound("account") });
     }
@@ -18,7 +22,7 @@ export async function requireAuth(req, res, next) {
 }
 
 export function limit(options = {}) {
-    const { error = errorMsgs.rateLimited(), ...rateLimitOptions } = options;
+    const { error = "Too many requests. Please try again later.", ...rateLimitOptions } = options;
 
     return rateLimit({
         windowMs: config.RATE_LIMIT_WINDOW_MS,
@@ -51,7 +55,7 @@ export class AppError extends Error {
 export function initSession(req, userId) {
     return new Promise((resolve, reject) => {
         req.session.regenerate(regenErr => {
-            const fail = () => reject(new AppError(errorMsgs.sessionInitFailed(), 500));
+            const fail = () => reject(new AppError("Session initialization failed.", 500));
             if (regenErr) return fail();
 
             req.session.loggedIn = true;

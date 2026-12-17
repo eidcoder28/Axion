@@ -1,6 +1,6 @@
 import { z } from "zod";
 import config from "#shared/config";
-import { errorMsgs } from "#shared/messages";
+import { errorMsgs } from "#shared/core-messages";
 
 function baseStr(label) {
     return z.string({

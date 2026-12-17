@@ -1,7 +1,7 @@
 import config from "@shared/config.js";
 import * as validators from "@shared/validation-schemas.js";
 import Swal from "sweetalert2";
-import { errorMsgs } from "@shared/messages.js";
+import { errorMsgs } from "@shared/core-messages.js";
 
 export default class CommentEditor {
     #instance;

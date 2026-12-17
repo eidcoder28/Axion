@@ -4,7 +4,7 @@ import path from "path";
 import session from "express-session";
 import MongoStore from "connect-mongo";
 import helmet from "helmet";
-import { errorMsgs } from "#shared/messages";
+import { errorMsgs } from "#shared/core-messages";
 import postsRouter from "#routes/posts";
 import authRouter from "#routes/auth";
 import { limit } from "#core/common";
@@ -127,13 +127,33 @@ app.get("/", (req, res) => {
     return res.sendFile(path.join(clientDistPath, "index.html"));
 });
 
+app.get("/profile", (req, res) => {
+    if (!req.session.loggedIn) return res.redirect("/");
+    return res.sendFile(path.join(clientDistPath, "profile.html"));
+});
+
+app.get("/comments", (req, res) => {
+    return res.sendFile(path.join(clientDistPath, "comments.html"));
+});
+
 app.use((req, res) => {
-    return res.status(404).json({ error: errorMsgs.notFound("route") });
+    // TODO: Block visiting <page>.html
+    return res.status(404).format({
+        html: () => {
+            res.send("<h1>404 - Page not found. <a href='/'>Return home.</a></h1>");
+        },
+        json: () => {
+            res.json({ error: errorMsgs.notFound("route") });
+        },
+        default: () => {
+            res.type("txt").send("404");
+        }
+    });
 });
 
 app.use((err, req, res, next) => {
     if (err.type === "entity.parse.failed") {
-        return res.status(400).json({ error: errorMsgs.invalidRequest() });
+        return res.status(400).json({ error: "Please check your request and try again." });
     }
 
     if (err.isOperational) {
@@ -141,7 +161,8 @@ app.use((err, req, res, next) => {
     }
 
     if (err.code === 11000) {
-        return res.status(409).json({ error: errorMsgs.duplicateResource("resource") });
+        // TODO: Make the duplicate resource messages specific
+        return res.status(409).json({ error: "Resource already exists in the system." });
     }
 
     (req.log || logger).error({ err }, "Unhandled request error");

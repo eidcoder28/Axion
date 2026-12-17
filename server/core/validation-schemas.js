@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { errorMsgs } from "#shared/messages";
+import { errorMsgs } from "#shared/core-messages";
 import config from "#shared/config";
 
 const skipRangeError = errorMsgs.validation.lengthRange("skip", 0, config.PAGINATION_MAX_SKIP, false);

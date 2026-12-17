@@ -1,43 +1,38 @@
-import showProfile from "@app/users/profile.js";
-import showComments from "@app/posts/comments.js";
 import CommentEditor from "@app/posts/comment-editor.js";
 import config from "@shared/config.js";
 import * as validators from "@shared/validation-schemas.js";
 import $ from "cash-dom";
+import { successMsgs } from "@shared/core-messages.js";
 import {
     sendRequest,
     capitalize,
     renderSafeHtml,
     generatePostLink,
-    lockEvent,
+    lockWhileRunning,
     copy,
     Alert,
+    userInfo,
+    renderEmpty,
     query,
-    userInfo
-} from "@app/common.js";
-import { coreSuccessMsgs } from "@shared/messages.js";
+    validateArrayItems
+} from "@app/core/common.js";
 
-const postsContainer = $("#posts-container");
-const postsNavContainer = $("#posts-nav-container");
-
-export const postsState = {
+export const feedState = {
     skip: 0,
     items: new Map(),
-    customId: query.get("postId")
+    customId: validators.idSchema("post ID").safeParse({ id: query.get("postId") }).data?.id || null
 }
 
-postsContainer.on("click", ".post-share-btn", function () {
-    const post = postsState.items.get(this.dataset.id);
+const feed = $("#feed");
+const feedNavigation = $("#feed-navigation");
+
+feed.on("click", ".post-share-btn", function () {
+    const post = feedState.items.get(this.dataset.id);
     copy(generatePostLink(post._id));
 });
 
-postsContainer.on("click", ".post-author", lockEvent(async function () {
-    const post = postsState.items.get(this.dataset.id);
-    await showProfile(post.user._id);
-}));
-
-postsContainer.on("click", ".post-like-btn", lockEvent(async function () {
-    const post = postsState.items.get(this.dataset.id);
+feed.on("click", ".post-like-btn", lockWhileRunning(async function () {
+    const post = feedState.items.get(this.dataset.id);
     const likeBtn = $(this);
     const likesCount = likeBtn.find(".likes-count");
     const liked = likeBtn.hasClass("is-liked");
@@ -53,16 +48,16 @@ postsContainer.on("click", ".post-like-btn", lockEvent(async function () {
     likesCount.text(Number(likesCount.text()) + increment);
     likeBtn.toggleClass("is-liked");
 
-    Alert.success({ text: coreSuccessMsgs.likeToggled("post", !liked) });
+    Alert.success({ text: `Post ${liked ? "unliked" : "liked"}.` });
 }));
 
-postsContainer.on("click", ".post-comments-btn", lockEvent(async function () {
-    const post = postsState.items.get(this.dataset.id);
-    await showComments(post._id);
+feed.on("click", ".post-comments-btn", lockWhileRunning(async function () {
+    const post = feedState.items.get(this.dataset.id);
+    window.location.href = generatePostLink(post._id, true);
 }));
 
-postsContainer.on("click", ".post-add-comment-btn", lockEvent(async function () {
-    const post = postsState.items.get(this.dataset.id);
+feed.on("click", ".post-add-comment-btn", lockWhileRunning(async function () {
+    const post = feedState.items.get(this.dataset.id);
     const instance = new CommentEditor("Add comment");
     const result = await instance.open();
     if (!result.isConfirmed) return;
@@ -74,34 +69,30 @@ postsContainer.on("click", ".post-add-comment-btn", lockEvent(async function () 
     });
 
     if (!response.success) return Alert.error({ text: response.error });
-    Alert.success({ text: coreSuccessMsgs.created("comment") });
+    Alert.success({ text: successMsgs.created("comment") });
 }));
 
-export async function renderPosts(posts = []) {
-    postsState.items.clear();
-    postsContainer.empty();
+async function renderPosts(posts = []) {
+    feedState.items.clear();
+    feed.empty();
 
-    const validPosts = Array.isArray(posts) ? posts.filter(p => validators.postSchema.safeParse(p).success) : [];
+    const validPosts = validateArrayItems(posts, validators.postSchema);
     const hasPosts = validPosts.length > 0;
-    $("#posts-prev-btn").prop("disabled", !postsState.skip);
-    $("#posts-next-btn").prop("disabled", !hasPosts);
 
-    if (!hasPosts) {
-        $("<div>")
-            .addClass("state-nothing-found")
-            .html("<b>No posts found!</b>")
-            .appendTo(postsContainer);
-        return;
-    }
+    $("#feed-prev-btn").prop("disabled", !feedState.skip);
+    $("#feed-next-btn").prop("disabled", !hasPosts);
+
+    if (!hasPosts) return renderEmpty(feed);
 
     const fragment = new DocumentFragment();
     validPosts.forEach(post => {
         const likes = Number(post.likes) || 0;
+        const loggedIn = userInfo.loggedIn;
         const user = post.user;
         const id = post._id;
         const card = $("<div>").addClass("card").appendTo(fragment);
         const header = $("<div>").addClass("space-between").appendTo(card);
-        postsState.items.set(id, post);
+        feedState.items.set(id, post);
 
         $("<h2>")
             .addClass("overflow")
@@ -109,7 +100,7 @@ export async function renderPosts(posts = []) {
             .appendTo(header);
 
         $("<i>")
-            .addClass("fas fa-link icon-helper post-share-btn")
+            .addClass("fas fa-link icon post-share-btn")
             .attr({ role: "button", tabindex: "0", "data-id": id })
             .appendTo(header);
 
@@ -120,17 +111,17 @@ export async function renderPosts(posts = []) {
 
         $("<p>")
             .addClass("post-author")
-            .css({ color: "red", cursor: "pointer" })
             .attr({ role: "button", tabindex: "0", "data-id": id })
             .text(`Created by: ${capitalize(user.username)}`)
             .appendTo(card);
 
-        const reactions = $("<div>").addClass("reactions-container").appendTo(card);
+        const reactions = $("<div>").addClass("post-actions-container").appendTo(card);
+
         const likeBtn = $("<button>")
             .addClass("post-like-btn")
             .attr("data-id", id)
             .html(`<i class="fas fa-thumbs-up"></i> <span class="likes-count">${likes}</span>`)
-            .prop("disabled", !userInfo.loggedIn)
+            .prop("disabled", !loggedIn)
             .appendTo(reactions);
 
         if (post.liked) {
@@ -147,44 +138,46 @@ export async function renderPosts(posts = []) {
             .addClass("post-add-comment-btn")
             .attr("data-id", id)
             .html(`<i class="fas fa-comment-medical"></i>`)
+            .prop("disabled", !loggedIn)
             .appendTo(reactions);
     });
 
-    postsContainer.append(fragment);
+    feed.append(fragment);
 }
 
-export async function getPosts(customId = null, nextSkip = postsState.skip) {
-    const data = await sendRequest(customId ? {
-        url: `/api/v1/posts/${customId}`
-    } : {
-        url: "/api/v1/posts/",
-        params: { skip: nextSkip }
+export async function getFeed(customId = null, nextSkip = feedState.skip) {
+    const data = await sendRequest({
+        url: customId ?
+            `/api/v1/posts/${customId}` :
+            `/api/v1/posts/?skip=${nextSkip}`,
+        requireAuth: false 
     });
 
     if (!data.success) return Alert.error({ text: data.error });
-    postsState.skip = nextSkip;
+
+    feedState.skip = nextSkip;
     renderPosts(data.posts);
 }
 
-if (!postsState.customId) {
+if (!feedState.customId) {
     $("<button>")
-        .attr("id", "posts-prev-btn")
+        .attr("id", "feed-prev-btn")
         .prop("disabled", true)
-        .html("<i class='fas fa-chevron-left'></i> Prev")
-        .on("click", lockEvent(async () => {
-            const nextSkip = postsState.skip - config.POSTS_LIMIT;
-            await getPosts(null, nextSkip);
+        .html("<i class='fas fa-caret-left'></i>")
+        .on("click", lockWhileRunning(async () => {
+            const nextSkip = feedState.skip - config.POSTS_LIMIT;
+            await getFeed(null, nextSkip);
         }))
-        .appendTo(postsNavContainer);
+        .appendTo(feedNavigation);
 
     $("<button>")
-        .attr("id", "posts-next-btn")
-        .html("Next <i class='fas fa-chevron-right'></i>")
-        .on("click", lockEvent(async () => {
-            if (postsState.skip + config.POSTS_LIMIT > config.PAGINATION_MAX_SKIP) return;
+        .attr("id", "feed-next-btn")
+        .html("<i class='fas fa-caret-right'></i>")
+        .on("click", lockWhileRunning(async () => {
+            const nextSkip = feedState.skip + config.POSTS_LIMIT;
+            if (nextSkip > config.PAGINATION_MAX_SKIP) return;
 
-            const nextSkip = postsState.skip + config.POSTS_LIMIT;
-            await getPosts(null, nextSkip);
+            await getFeed(null, nextSkip);
         }))
-        .appendTo(postsNavContainer);
+        .appendTo(feedNavigation);
 }

@@ -12,6 +12,10 @@ footer {
     align-items: center;
 }
 
+header a {
+    text-decoration: none;
+}
+
 .logo {
     font-size: 1.3125rem;
     font-weight: bold;
@@ -35,12 +39,6 @@ main {
 
 .scroll-container {
     max-height: 25rem;
-    overflow: auto;
-}
-
-#posts-container {
-    min-height: 0;
-    flex: 1;
     overflow: auto;
 }
 

@@ -32,7 +32,7 @@ These are the exact reasons that explain the "why."
 
 I'm reusing the `comments` collection instead of making a separate one for replies. A reply is just a comment. Keeping them in the same collection means I don't need extra edit or delete routes, and I don't have to query two collections to load a thread.
 
-I'm also not embedding a `replies` array inside comment documents. With infinite nesting, finding or updating deeply nested items gets slow, and massive threads could hit MongoDB's 16MB limit (this is more of a theoretical problem here). Every document stays flat and uses two extra fields:
+I'm also not embedding a `replies` array inside comment documents. With infinite nesting, finding or updating deeply nested items gets slow, and massive threads could hit MongoDB's 16MB limit (this is more of a theoretical problem here, even my mom pointed this out). Every document stays flat and uses two extra fields:
 
 - `parentId`: The `_id` of the parent comment or reply (`null` for comments).
 - `ancestors`: An array of `_id`s going back to the root comment (`[]` for comments).
@@ -47,21 +47,37 @@ I wrote my full post about this topic [here](https://dev.to/startupcafe/designin
 
 When I put Axion behind a reverse proxy, I'll set `trust proxy` to `1`, never `true`. `true` tells Express to trust the whole proxy chain, which still allows IP spoofing.
 
-## Handling the comment editing feature
+## Note on argument values validation
 
-Instead of using a basic `$ne` filter in MongoDB (which won't differentiate between whether the comment's document exists or isn't owned by the logged-in user), I used a Mongo aggregation pipeline:
+In some modules (say the `comment-editor.js` module), I have this block inside `SweetAlert2`'s `preConfirm` function:
 
-1. Find a doc created by the current logged-in user where the `_id` matches the given comment ID.
-2. If found, update the content and timestamps only if the old content differs from the new content.
-3. Check `matchedCount === 0`. If it's 0, we know that the doc wasn't found (or the user doesn't own it) and can throw a proper 404 error here.
+```javascript
+const parsed = validators.commentInputSchema.safeParse({ content: result });
 
-Oh, and to end this cleanly, I included a `changed` field in the response and set its value to `modifiedCount !== 0`. While doing this, I also needed a way for the frontend to show an "(Edited)" badge on an updated comment card.
+if (!parsed.success) {
+    return Swal.showValidationMessage(parsed.error.issues[0].message);
+}
 
-I didn't want to rely on a single boolean like `isEdited: true` because it doesn't store when the update happened if I ever need that metadata. I also rejected the idea of just comparing `createdAt` against `updatedAt` because a background script might modify the doc for maintenance.
+if (parsed.data.content === this.initial) {
+    return Swal.showValidationMessage(errorMsgs.noChanges());
+}
 
-So I came up with adding a third field called `editedAt`. For non-edited comments, it stays `null`. When a real edit happens, it stores the exact timestamp of that edit. I might not show the edit timestamp to users right now, but if I ever want to in the future, the data will be there.
+return parsed.data.content;
+```
 
-I use the same logic for other editing routes btw.
+This simply passes the value written in the SweetAlert2 input to Zod for validation. The first `if` check is fine, but the second one raises an important question: what if `this.initial` isn't trimmed? And the value isn't trimmed here either:
+
+```javascript
+constructor(title = "Comment editor", initial = "") {
+    this.title = title;
+    this.initial = initial;
+    this.#instance = null;
+}
+```
+
+This isn't a bug because of the trust boundary rule. The `initial` value comes from internal sources (which use already-validated API data) or defaults to an empty string (used when creating a new comment, where there is no initial text to edit 😅).
+
+I knw an engineer might say, "That argument value might not be validated anymore in a few months." That's true, though this is just a personal project. Context matters too.
 
 ---
 

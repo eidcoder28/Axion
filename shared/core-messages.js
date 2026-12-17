@@ -3,7 +3,7 @@ function capitalize(str) {
 }
 
 function formatLabel(template, label) {
-    return capitalize(template.replace("{label}", label.trim())).trim();
+    return capitalize(template.replace("{label}", label.trim()));
 }
 
 function formatCharCount(count) {
@@ -12,18 +12,10 @@ function formatCharCount(count) {
 
 export const errorMsgs = {
     invalidCredentials: () => "Invalid username or password.",
-    notAuthenticated: () => "You are not logged in.",
-    sessionInitFailed: () => "Session initialization failed.",
-    sessionDestroyFailed: () => "Failed to destroy session.",
     noChanges: () => "No changes were made.",
-    accountNotFound: () => "We can't find your account right now.",
-    copyFailed: () => "Failed to copy.",
-    rateLimited: () => "Too many requests. Please try again later.",
-    invalidRequest: () => "Please re-check your request and try again.",
     unexpected: () => "An unexpected error occurred.",
-    duplicateResource: (label) => formatLabel("{label} already exists in the system.", label),
+    notAuthenticated: () => "You are not logged in.",
     notFound: (label) => formatLabel("{label} not found.", label),
-    notLiked: () => "Post not liked.",
 
     validation: {
         string: (label) => formatLabel("{label} must be a string.", label),
@@ -38,9 +30,8 @@ export const errorMsgs = {
     }
 }
 
-export const coreSuccessMsgs = {
+export const successMsgs = {
     deleted: (label) => formatLabel("{label} deleted.", label),
     created: (label) => formatLabel("{label} created.", label),
     updated: (label) => formatLabel("{label} updated.", label),
-    likeToggled: (label, liked = true) => formatLabel(`{label} ${liked ? "liked" : "unliked"}.`, label)
 }

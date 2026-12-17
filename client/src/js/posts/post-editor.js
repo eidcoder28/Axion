@@ -2,8 +2,8 @@ import config from "@shared/config.js";
 import * as validators from "@shared/validation-schemas.js";
 import $ from "cash-dom";
 import Swal from "sweetalert2";
-import templates from "@app/templates.js";
-import { errorMsgs } from "@shared/messages.js";
+import templates from "@app/core/templates.js";
+import { errorMsgs } from "@shared/core-messages.js";
 
 export default class PostEditor {
     #instance;

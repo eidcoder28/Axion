@@ -1,7 +1,7 @@
 import bcrypt from "bcrypt";
 import models from "#core/models";
 import config from "#core/config";
-import { errorMsgs } from "#shared/messages";
+import { errorMsgs } from "#shared/core-messages";
 import { initSession } from "#core/common";
 import logger from "#core/logger";
 
@@ -9,7 +9,7 @@ const DUMMY_HASH = "$2b$10$CwTycUXWue0Thq9StjUM0uJ8.6J6W9Q/1R5yB9qH2q/9wQ5v4X3eO
 
 export async function login(req, res) {
     const { username, password } = req.body;
-    const user = await models.Users.findOne({ username }).select("password").lean();
+    const user = await models.User.findOne({ username }).select("password").lean();
     const hash = user ? user.password : DUMMY_HASH;
     const isMatch = await bcrypt.compare(password, hash);
 
@@ -24,7 +24,7 @@ export async function login(req, res) {
 export async function signup(req, res) {
     const { username, password, email } = req.body;
     const hashed = await bcrypt.hash(password, config.BCRYPT_SALT_ROUNDS);
-    const user = await models.Users.create({ username, email, password: hashed });
+    const user = await models.User.create({ username, email, password: hashed });
 
     await initSession(req, user._id);
     return res.status(201).json({ success: true });
@@ -34,7 +34,7 @@ export function signout(req, res) {
     req.session.destroy(err => {
         if (err) {
             logger.error({ err }, "Failed to destroy session");
-            return res.status(500).json({ error: errorMsgs.sessionDestroyFailed() });
+            return res.status(500).json({ error: "Failed to destroy session." });
         }
 
         res.clearCookie("connect.sid");
@@ -43,29 +43,16 @@ export function signout(req, res) {
 }
 
 export async function getUserProfile(req, res) {
-    const id = req.params.id;
-    const user = await models.Users.findById(id)
-        .select("username")
-        .lean();
-
-    if (!user) {
-        return res.status(404).json({ error: errorMsgs.notFound("User") });
-    }
-
-    return res.status(200).json({ success: true, user });
-}
-
-export async function getUserPosts(req, res) {
-    const id = req.params.id;
     const skip = req.query.skip;
-    const posts = await models.Posts.find({ user: id })
+    const user = req.user;
+    const posts = await models.Post.find({ user: req.session.userId })
         .sort({ createdAt: -1, _id: -1 })
         .skip(skip)
         .limit(config.USER_POSTS_LIMIT)
         .populate("user", "username")
         .lean();
 
-    return res.status(200).json({ success: true, posts });
+    return res.status(200).json({ success: true, user, posts });
 }
 
 export function getAuthStatus(req, res) {

@@ -23,7 +23,15 @@ export default defineConfig(({ mode }) => {
             }
         },
         build: {
-            sourcemap: mode === "production" ? "hidden" : true
-        }
+            sourcemap: mode === "production" ? "hidden" : true,
+            rollupOptions: {
+                input: {
+                    index: path.resolve(__dirname, "index.html"),
+                    profile: path.resolve(__dirname, "profile.html"),
+                    comments: path.resolve(__dirname, "comments.html")
+                }
+            }
+        },
+        appType: "mpa"
     }
 });
