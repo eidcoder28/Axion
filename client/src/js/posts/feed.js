@@ -26,6 +26,11 @@ export const feedState = {
 const feed = $("#feed");
 const feedNavigation = $("#feed-navigation");
 
+feed.on("click", ".post-view-btn", async function () {
+    const post = feedState.items.get(this.dataset.id);
+    window.location.href = generatePostLink(post._id);
+});
+
 feed.on("click", ".post-share-btn", function () {
     const post = feedState.items.get(this.dataset.id);
     copy(generatePostLink(post._id));
@@ -72,7 +77,8 @@ feed.on("click", ".post-add-comment-btn", lockWhileRunning(async function () {
     Alert.success({ text: successMsgs.created("comment") });
 }));
 
-async function renderPosts(posts = []) {
+async function renderPosts(posts = [], viewMode = true) {
+    // TODO: Insert edited badge for edited posts
     feedState.items.clear();
     feed.empty();
 
@@ -104,10 +110,18 @@ async function renderPosts(posts = []) {
             .attr({ role: "button", tabindex: "0", "data-id": id })
             .appendTo(header);
 
-        $("<div>")
-            .addClass("post-content")
-            .html(renderSafeHtml(post.content) || "No content found.")
-            .appendTo(card);
+        if (viewMode) {
+            $("<div>")
+                .addClass("post-content")
+                .html(renderSafeHtml(post.content) || "No content found.")
+                .appendTo(card);
+        } else {
+            $("<button>")
+                .addClass("post-view-btn w-full")
+                .attr("data-id", id)
+                .html("<i class='fas fa-eye'></i> View post")
+                .appendTo(card);
+        }
 
         $("<p>")
             .addClass("post-author")
@@ -156,7 +170,7 @@ export async function getFeed(customId = null, nextSkip = feedState.skip) {
     if (!response.success) return Alert.error({ text: response.msg });
 
     feedState.skip = nextSkip;
-    renderPosts(response.posts);
+    renderPosts(response.posts, !!customId);
 }
 
 if (!feedState.customId) {
