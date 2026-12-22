@@ -73,6 +73,7 @@ export async function updatePost(req, res) {
     const id = req.params.id;
     const titleCond = { $eq: ["$title", { $literal: title }] };
     const contentCond = { $eq: ["$content", { $literal: content }] };
+    const titleContentCond = { $and: [titleCond, contentCond] };
 
     const result = await models.Post.findOneAndUpdate(
         { _id: id, user: req.session.userId },
@@ -80,7 +81,8 @@ export async function updatePost(req, res) {
             $set: {
                 title: { $cond: [titleCond, "$title", { $literal: title }] },
                 content: { $cond: [contentCond, "$content", { $literal: content }] },
-                updatedAt: { $cond: [{ $and: [titleCond, contentCond] }, "$updatedAt", "$$NOW"] }
+                editedAt: { $cond: [titleContentCond, "$editedAt", "$$NOW"] },
+                updatedAt: { $cond: [titleContentCond, "$updatedAt", "$$NOW"] }
             }
         }],
         {

@@ -166,12 +166,12 @@ export async function handleAuthSuccess(options = {}) {
     Alert.success({ text: options.msg });
 }
 
-export function insertEditedBadge(card) {
-    if (!card.find(".is-edited").length) {
+export function insertEditedBadge(dest) {
+    if (!dest.find(".is-edited").length) {
         $("<small>")
             .addClass("is-edited")
             .text("(Edited)")
-            .appendTo(card);
+            .appendTo(dest);
     }
 }
 

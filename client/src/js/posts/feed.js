@@ -14,7 +14,8 @@ import {
     userInfo,
     renderEmpty,
     query,
-    validateArrayItems
+    validateArrayItems,
+    insertEditedBadge
 } from "@app/core/common.js";
 
 export const feedState = {
@@ -78,7 +79,6 @@ feed.on("click", ".post-add-comment-btn", lockWhileRunning(async function () {
 }));
 
 async function renderPosts(posts = [], viewMode = true) {
-    // TODO: Insert edited badge for edited posts
     feedState.items.clear();
     feed.empty();
 
@@ -123,13 +123,23 @@ async function renderPosts(posts = [], viewMode = true) {
                 .appendTo(card);
         }
 
+        const meta = $("<div>")
+            .addClass("space-between")
+            .appendTo(card);
+
         $("<p>")
             .addClass("post-author")
             .attr("data-id", id)
             .text(`Created by: ${capitalize(user.username)}`)
-            .appendTo(card);
+            .appendTo(meta);
 
-        const reactions = $("<div>").addClass("post-actions-container").appendTo(card);
+        if (post.editedAt) {
+            insertEditedBadge(meta);
+        }
+
+        const reactions = $("<div>")
+            .addClass("post-actions-container")
+            .appendTo(card);
 
         const likeBtn = $("<button>")
             .addClass("post-like-btn")
