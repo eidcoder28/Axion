@@ -41,6 +41,9 @@ I wrote my full post about this topic [here](https://dev.to/startupcafe/designin
 
 When I put Axion behind a reverse proxy, I'll set `trust proxy` to `1`, never `true`. `true` tells Express to trust the whole proxy chain, which still allows IP spoofing.
 
+## Note on CSRF protection
+I have currently no real CSRF protection. I rely on explicitly setting (and this is an important point) `SameSite=Lax` and keeping all my state changing routes PUT/DELETE/POST (this is good because it will only transmit session cookie on safe methods like GET). It works for NOW, though it's important to note this tbf.
+
 ---
 
 I hope you star and contribute to the repo, because these actions make me really, really happy!
