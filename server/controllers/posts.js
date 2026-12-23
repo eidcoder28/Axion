@@ -278,5 +278,16 @@ export async function getComments(req, res) {
         .populate("user", "username")
         .lean();
 
+    if (comments.length === 0) {
+        const post = await models.Post.exists({ _id: id });
+
+        if (!post) {
+            return res.sendError({
+                statusCode: 404,
+                response: { msg: errorMsgs.notFound("post") }
+            });
+        }
+    }
+
     return res.sendSuccess({ response: { comments } });
 }
