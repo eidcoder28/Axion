@@ -1,6 +1,6 @@
 # Axion
 
-I'm Seif, a 13-year-old full-stack web developer! I built Axion, a lightweight microforum powered by Node.js, cash-dom, and MongoDB. So... let me talk about some good parts in it.
+I'm Seif Eid, a full-stack web developer. I built Axion, a lightweight microforum powered by Node.js, cash-dom, and MongoDB. So... let me talk about some good parts in it.
 
 ## Why is Axion called Axion?
 It's just a rename. At first, it was called Axe, but [Alex Wood](https://github.com/bristermitten) (a nice guy from the Developer Den Discord server) recommended renaming it to Axion. I really like that you can now use the platform even if you aren't a carpenter.
