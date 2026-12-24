@@ -99,10 +99,9 @@ function renderPosts(posts = []) {
 
     if (!hasPosts) return renderEmpty(feed);
 
-    const fragment = new DocumentFragment();
     validPosts.forEach(post => {
         const id = post._id;
-        const card = $("<div>").addClass("card").appendTo(fragment);
+        const card = $("<div>").addClass("card").appendTo(feed);
         const header = $("<div>").addClass("space-between").appendTo(card);
         profileState.items.set(id, post);
 
@@ -137,8 +136,6 @@ function renderPosts(posts = []) {
                 .appendTo(buttons);
         }
     });
-
-    feed.append(fragment);
 }
 
 export default async function showProfile(nextSkip = profileState.skip) {
@@ -149,7 +146,7 @@ export default async function showProfile(nextSkip = profileState.skip) {
     if (!response.success) return Alert.error({ text: response.msg });
 
     const user = response.user;
-    
+
     if (!validators.userSchema.safeParse(user).success) {
         return Alert.error({ text: errorMsgs.unexpected() });
     }

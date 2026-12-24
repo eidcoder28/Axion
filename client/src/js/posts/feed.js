@@ -90,13 +90,12 @@ async function renderPosts(posts = [], viewMode = true) {
 
     if (!hasPosts) return renderEmpty(feed);
 
-    const fragment = new DocumentFragment();
     validPosts.forEach(post => {
         const likes = Number(post.likes) || 0;
         const loggedIn = userInfo.loggedIn;
         const user = post.user;
         const id = post._id;
-        const card = $("<div>").addClass("card").appendTo(fragment);
+        const card = $("<div>").addClass("card").appendTo(feed);
         const header = $("<div>").addClass("space-between").appendTo(card);
         feedState.items.set(id, post);
 
@@ -165,8 +164,6 @@ async function renderPosts(posts = [], viewMode = true) {
             .prop("disabled", !loggedIn)
             .appendTo(reactions);
     });
-
-    feed.append(fragment);
 }
 
 export async function getFeed(customId = null, nextSkip = feedState.skip) {

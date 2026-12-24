@@ -99,11 +99,10 @@ function renderComments(comments = []) {
 
     if (!hasComments) return renderEmpty(feed);
 
-    const fragment = new DocumentFragment();
     validComments.forEach(comment => {
         const user = comment.user;
         const id = comment._id;
-        const card = $("<div>").addClass("card").appendTo(fragment);
+        const card = $("<div>").addClass("card").appendTo(feed);
         const header = $("<div>").addClass("space-between").appendTo(card);
         commentState.items.set(id, comment);
 
@@ -135,8 +134,6 @@ function renderComments(comments = []) {
             insertEditedBadge(card);
         }
     });
-
-    feed.append(fragment);
 }
 
 export default async function showComments(nextSkip = commentState.skip) {
