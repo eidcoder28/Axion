@@ -9,7 +9,7 @@ import {
     lockWhileRunning,
     userInfo,
     Alert,
-    renderEmpty,
+    renderEmptyCard,
     query,
     validateArrayItems,
     generatePostLink,
@@ -97,7 +97,7 @@ function renderComments(comments = []) {
     prevBtn.prop("disabled", !commentState.skip);
     nextBtn.prop("disabled", !hasComments);
 
-    if (!hasComments) return renderEmpty(feed);
+    if (!hasComments) return renderEmptyCard(feed);
 
     validComments.forEach(comment => {
         const user = comment.user;
@@ -143,11 +143,12 @@ export default async function showComments(nextSkip = commentState.skip) {
         return;
     }
 
-    const { response } = await sendRequest({
+    const { response, statusCode } = await sendRequest({
         url: `/api/v1/posts/${commentState.postId}/comments/?skip=${nextSkip}`,
         requireAuth: false
     });
 
+    if (statusCode === 404) renderEmptyCard(feed, response.msg);
     if (!response.success) return Alert.error({ text: response.msg });
 
     commentState.skip = nextSkip;

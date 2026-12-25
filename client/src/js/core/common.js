@@ -53,6 +53,13 @@ export function renderSafeHtml(raw, parse = true) {
     return clean;
 }
 
+export function renderEmptyCard(dest, msg = "No data found.") {
+    $("<div>")
+        .addClass("state-nothing-found")
+        .append($("<b>").text(msg))
+        .appendTo(dest);
+}
+
 export function validateArrayItems(arr, schema) {
     return arr.flatMap(item => {
         const result = schema.safeParse(item);
@@ -62,13 +69,6 @@ export function validateArrayItems(arr, schema) {
 
 export function generatePostLink(postId, comments = false) {
     return `${window.location.origin}${comments ? "/comments" : ""}?postId=${postId}`;
-}
-
-export function renderEmpty(container) {
-    $("<div>")
-        .addClass("state-nothing-found")
-        .append($("<b>").text("No data found."))
-        .appendTo(container);
 }
 
 export function lockWhileRunning(fn) {

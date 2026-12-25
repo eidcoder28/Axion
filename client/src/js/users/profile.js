@@ -12,7 +12,7 @@ import {
     copy,
     Alert,
     userInfo,
-    renderEmpty,
+    renderEmptyCard,
     validateArrayItems
 } from "@app/core/common.js";
 
@@ -97,7 +97,7 @@ function renderPosts(posts = []) {
     prevBtn.prop("disabled", !profileState.skip);
     nextBtn.prop("disabled", !hasPosts);
 
-    if (!hasPosts) return renderEmpty(feed);
+    if (!hasPosts) return renderEmptyCard(feed);
 
     validPosts.forEach(post => {
         const id = post._id;

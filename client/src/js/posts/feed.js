@@ -2,7 +2,7 @@ import CommentEditor from "@app/posts/comment-editor.js";
 import config from "@shared/config.js";
 import * as validators from "@shared/validation-schemas.js";
 import $ from "cash-dom";
-import { successMsgs } from "@shared/core-messages.js";
+import { successMsgs, errorMsgs } from "@shared/core-messages.js";
 import {
     sendRequest,
     capitalize,
@@ -12,7 +12,7 @@ import {
     copy,
     Alert,
     userInfo,
-    renderEmpty,
+    renderEmptyCard,
     query,
     validateArrayItems,
     insertEditedBadge
@@ -88,7 +88,7 @@ async function renderPosts(posts = [], viewMode = true) {
     $("#feed-prev-btn").prop("disabled", !feedState.skip);
     $("#feed-next-btn").prop("disabled", !hasPosts);
 
-    if (!hasPosts) return renderEmpty(feed);
+    if (!hasPosts) return renderEmptyCard(feed);
 
     validPosts.forEach(post => {
         const likes = Number(post.likes) || 0;
@@ -167,13 +167,14 @@ async function renderPosts(posts = [], viewMode = true) {
 }
 
 export async function getFeed(customId = null, nextSkip = feedState.skip) {
-    const { response } = await sendRequest({
+    const { response, statusCode } = await sendRequest({
         url: customId ?
             `/api/v1/posts/${customId}` :
             `/api/v1/posts/?skip=${nextSkip}`,
         requireAuth: false
     });
 
+    if (statusCode === 404) renderEmptyCard(feed, response.msg);
     if (!response.success) return Alert.error({ text: response.msg });
 
     feedState.skip = nextSkip;
