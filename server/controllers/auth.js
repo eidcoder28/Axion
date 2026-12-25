@@ -5,16 +5,17 @@ import { errorMsgs } from "#shared/core-messages";
 import { initSession, destroySession } from "#core/common";
 
 export async function login(req, res) {
+    const fail = () => res.sendError({
+        statusCode: 401,
+        response: { msg: errorMsgs.invalidCredentials() }
+    });
+
     const { username, password } = req.body;
     const user = await models.User.findOne({ username }).select("password").lean();
-    const isMatch = await bcrypt.compare(password, user.password);
+    if (!user) return fail();
 
-    if (!user || !isMatch) {
-        return res.sendError({
-            statusCode: 401,
-            response: { msg: errorMsgs.invalidCredentials() }
-        });
-    }
+    const isMatch = await bcrypt.compare(password, user.password);
+    if (!isMatch) return fail();
 
     await initSession(req, user._id);
     return res.sendSuccess();
