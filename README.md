@@ -14,6 +14,7 @@ git clone https://github.com/eidcoder28/Axion
 cd Axion
 npm install
 cp .env.example .env
+npm run build
 npm start
 ```
 
