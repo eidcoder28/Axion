@@ -3,11 +3,13 @@ import config from "#shared/config";
 import { errorMsgs } from "#shared/core-messages";
 
 function baseStr(label) {
-    return z.string({
-        error: (issue) => issue.input === undefined
-            ? errorMsgs.validation.required(label)
-            : errorMsgs.validation.string(label),
-    });
+    return z
+        .string({
+            error: (issue) => issue.input === undefined
+                ? errorMsgs.validation.required(label)
+                : errorMsgs.validation.string(label),
+        })
+        .overwrite(str => str.replaceAll(/\r\n?/g, "\n"));
 }
 
 function trimmedStr(label) {
