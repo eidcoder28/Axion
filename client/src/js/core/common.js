@@ -153,19 +153,6 @@ export function toggleAuthButtons() {
     $("#signup-btn").toggle(!loggedIn);
 }
 
-export async function handleAuthSuccess(options = {}) {
-    if (options.home) {
-        window.location.href = "/";
-        return;
-    }
-
-    await initUserInfo();
-    toggleAuthButtons();
-    document.dispatchEvent(new CustomEvent("auth:changed"));
-
-    Alert.success({ text: options.msg });
-}
-
 export function insertEditedBadge(dest) {
     if (!dest.find(".is-edited").length) {
         $("<small>")

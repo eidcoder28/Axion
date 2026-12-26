@@ -7,7 +7,8 @@ import {
     sendRequest,
     lockWhileRunning,
     Alert,
-    handleAuthSuccess
+    initUserInfo,
+    toggleAuthButtons
 } from "@app/core/common.js";
 
 const authConfig = {
@@ -73,6 +74,19 @@ async function openAuthModal(type = "signup") {
 
     if (!response.success) return Alert.error({ text: response.msg });
     await handleAuthSuccess({ msg: cfg.successMsg });
+}
+
+async function handleAuthSuccess(options = {}) {
+    if (options.home) {
+        window.location.href = "/";
+        return;
+    }
+
+    await initUserInfo();
+    toggleAuthButtons();
+    document.dispatchEvent(new CustomEvent("auth:changed"));
+
+    Alert.success({ text: options.msg });
 }
 
 $(document).on("click", ".auth-link", lockWhileRunning(async function () {
