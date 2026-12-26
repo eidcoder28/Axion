@@ -45,6 +45,18 @@ When I put Axion behind a reverse proxy, I'll set `trust proxy` to `1`, never `t
 ## Note on CSRF protection
 I have currently no real CSRF protection. I rely on explicitly setting (and this is an important point) `SameSite=Lax` and keeping all my state changing routes PUT/DELETE/POST (this is good because it will only transmit session cookie on safe methods like GET). It works for NOW, though it's important to note this tbf.
 
+## Planned features
+I'll be adding these features soon (Axion isn't usable as a microforum right now):
+1. View others' profiles.
+2. Comment replies and likes. 
+3. Lightweight markdown editor.
+4. Search and tags.
+5. Account recovery. 
+6. Notifications.
+7. Moderation tools.
+
+I ranked them by what adds the most value. I know moderation tools and account recovery are important, but Axion isn't hosted and has no real users. That's why I'm adding the core features **needed right now** before the least important ones.
+
 ---
 
 I hope you star and contribute to the repo, because these actions make me really, really happy!
