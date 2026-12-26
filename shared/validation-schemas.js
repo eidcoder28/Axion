@@ -9,6 +9,7 @@ function baseStr(label) {
                 ? errorMsgs.validation.required(label)
                 : errorMsgs.validation.string(label),
         })
+        .normalize("NFC")
         .overwrite(str => str.replaceAll(/\r\n?/g, "\n"));
 }
 
