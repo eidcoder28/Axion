@@ -6,7 +6,7 @@ import helmet from "helmet";
 import { errorMsgs } from "#shared/core-messages";
 import postsRouter from "#routes/posts";
 import authRouter from "#routes/auth";
-import { limit } from "#core/common";
+import { limit } from "#core/utils";
 import { connectMongo } from "#core/db-lifecycle";
 import logger from "#core/logger";
 import pinoHttp from "pino-http";

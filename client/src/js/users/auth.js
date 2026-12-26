@@ -9,7 +9,7 @@ import {
     Alert,
     initUserInfo,
     toggleAuthButtons
-} from "@app/core/common.js";
+} from "@app/core/utils.js";
 
 const authConfig = {
     login: {

@@ -2,7 +2,7 @@ import validate, { setGlobalOptions } from "express-zod-safe";
 import * as sharedValidators from "#shared/validation-schemas";
 import * as validators from "#extras/validation-schemas";
 import { errorMsgs } from "#shared/core-messages";
-import { OperationalError } from "#core/common";
+import { OperationalError } from "#core/utils";
 
 setGlobalOptions({
     handler: (data) => {

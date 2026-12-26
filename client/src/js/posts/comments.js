@@ -14,7 +14,7 @@ import {
     validateArrayItems,
     generatePostLink,
     insertEditedBadge
-} from "@app/core/common.js";
+} from "@app/core/utils.js";
 
 const commentState = {
     skip: 0,

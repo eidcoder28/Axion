@@ -3,7 +3,7 @@ import "@app/core/components.js";
 import "@app/posts/create.js";
 import "@app/users/auth.js";
 import $ from "cash-dom";
-import { initUserInfo, toggleAuthButtons, userInfo } from "@app/core/common.js";
+import { initUserInfo, toggleAuthButtons, userInfo } from "@app/core/utils.js";
 
 await initUserInfo();
 if (userInfo.loggedIn) toggleAuthButtons();

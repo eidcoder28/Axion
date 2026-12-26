@@ -1,5 +1,5 @@
 import express from "express";
-import { requireAuth } from "#core/common";
+import { requireAuth } from "#core/utils";
 import * as validators from "#core/express-validators";
 import * as controllers from "#controllers/posts";
 

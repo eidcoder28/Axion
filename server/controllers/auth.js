@@ -2,7 +2,7 @@ import bcrypt from "bcrypt";
 import models from "#core/db-models";
 import config from "#core/config";
 import { errorMsgs } from "#shared/core-messages";
-import { initSession, destroySession } from "#core/common";
+import { initSession, destroySession } from "#core/utils";
 
 export async function login(req, res) {
     const fail = () => res.sendError({

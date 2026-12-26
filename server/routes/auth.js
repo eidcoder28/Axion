@@ -1,6 +1,6 @@
 import express from "express";
 import config from "#core/config";
-import { requireAuth, limit } from "#core/common";
+import { requireAuth, limit } from "#core/utils";
 import * as validators from "#core/express-validators";
 import * as controllers from "#controllers/auth";
 

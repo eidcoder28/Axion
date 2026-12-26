@@ -5,7 +5,7 @@ import {
     lockWhileRunning,
     sendRequest,
     Alert
-} from "@app/core/common.js";
+} from "@app/core/utils.js";
 
 $("#create-post-btn").on("click", lockWhileRunning(async () => {
     const instance = new PostEditor("Create post");

@@ -1,6 +1,6 @@
 import config from "#core/config";
 import models from "#core/db-models";
-import { OperationalError } from "#core/common";
+import { OperationalError } from "#core/utils";
 import { errorMsgs } from "#shared/core-messages";
 import mongoose from "mongoose";
 

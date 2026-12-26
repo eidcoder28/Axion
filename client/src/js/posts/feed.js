@@ -16,7 +16,7 @@ import {
     query,
     validateArrayItems,
     insertEditedBadge
-} from "@app/core/common.js";
+} from "@app/core/utils.js";
 
 export const feedState = {
     skip: 0,

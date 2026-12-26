@@ -14,7 +14,7 @@ import {
     userInfo,
     renderEmptyCard,
     validateArrayItems
-} from "@app/core/common.js";
+} from "@app/core/utils.js";
 
 const profileState = {
     skip: 0,
