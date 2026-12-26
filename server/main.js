@@ -15,8 +15,31 @@ import app from "#core/app";
 import express from "express";
 import "#extras/express-responses";
 
+const __dirname = import.meta.dirname;
+const clientDistPath = path.join(__dirname, "..", "client", "dist");
 let isShuttingDown = false;
 let server;
+
+function routeNotFound(res) {
+    const errMsg = errorMsgs.notFound("route");
+
+    return res.status(404).format({
+        text() {
+            res.send(errMsg);
+        },
+
+        html() {
+            res.send("<h1>404 - Not found. <a href='/'>Return to home?</a></h1>");
+        },
+
+        json() {
+            res.sendError({
+                statusCode: 404,
+                response: { msg: errMsg }
+            });
+        }
+    });
+}
 
 async function shutdown(signal, exitCode = 0) {
     if (isShuttingDown) return;
@@ -71,9 +94,6 @@ process.once("unhandledRejection", (reason) => {
 
 await connectMongo();
 
-const __dirname = import.meta.dirname;
-const clientDistPath = path.join(__dirname, "..", "client", "dist");
-
 app.use(pinoHttp({
     logger,
     autoLogging: {
@@ -90,6 +110,14 @@ app.use(pinoHttp({
         })
     }
 }));
+
+app.use((req, res, next) => {
+    if (req.path.toLowerCase().endsWith(".html")) {
+        return routeNotFound(res);
+    }
+    
+    next();
+});
 
 app.use(helmet());
 app.use(express.static(clientDistPath, { index: false }));
@@ -140,25 +168,7 @@ app.get("/comments", (req, res) => {
 });
 
 app.use((req, res) => {
-    // TODO: Block visiting <page>.html
-    const errMsg = errorMsgs.notFound("route");
-
-    return res.status(404).format({
-        text() {
-            res.send(errMsg);
-        },
-
-        html() {
-            res.send("<h1>404 - Not found. <a href='/'>Return to home?</a></h1>");
-        },
-
-        json() {
-            res.sendError({
-                statusCode: 404,
-                response: { msg: errMsg }
-            });
-        }
-    });
+    return routeNotFound(res);
 });
 
 app.use((err, req, res, next) => {
