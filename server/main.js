@@ -141,9 +141,23 @@ app.get("/comments", (req, res) => {
 
 app.use((req, res) => {
     // TODO: Block visiting <page>.html
-    return res.sendError({
-        statusCode: 404,
-        response: { msg: errorMsgs.notFound("route") }
+    const errMsg = errorMsgs.notFound("route");
+
+    return res.status(404).format({
+        text() {
+            res.send(errMsg);
+        },
+
+        html() {
+            res.send("<h1>404 - Not found. <a href='/'>Return to home?</a></h1>");
+        },
+
+        json() {
+            res.sendError({
+                statusCode: 404,
+                response: { msg: errMsg }
+            });
+        }
     });
 });
 
