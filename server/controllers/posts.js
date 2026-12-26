@@ -92,7 +92,7 @@ export async function updatePost(req, res) {
             projection: {
                 title: 1,
                 content: 1,
-                changed: { $eq: ["$updatedAt", "$$NOW"] }
+                changed: { $eq: ["$editedAt", "$$NOW"] }
             }
         }
     ).lean();
@@ -235,7 +235,7 @@ export async function updateComment(req, res) {
             returnDocument: "after",
             projection: {
                 content: 1,
-                changed: { $eq: ["$updatedAt", "$$NOW"] }
+                changed: { $eq: ["$editedAt", "$$NOW"] }
             }
         }
     ).lean();
